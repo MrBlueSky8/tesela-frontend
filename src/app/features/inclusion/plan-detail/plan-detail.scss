@@ -136,3 +136,36 @@
 .pd__editor-alert {
   margin: 8px 14px 0;
 }
+
+.pd__hint {
+  margin-top: 4px;
+}
+
+.pd__tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--ts-border);
+}
+
+.pd__tab {
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ts-text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pd__tab--active {
+  border-bottom-color: var(--ts-green);
+  color: var(--ts-green-dark);
+}
+
+.pd__tab:focus-visible {
+  outline: 2px solid var(--ts-green);
+  outline-offset: -2px;
+}

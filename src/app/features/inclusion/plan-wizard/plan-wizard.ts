@@ -95,9 +95,17 @@ export class PlanWizard {
   );
 
   constructor() {
-    const modo = this.route.snapshot.queryParamMap.get('modo');
+    const params = this.route.snapshot.queryParamMap;
+    const modo = params.get('modo');
     if (modo === 'PERSONA' || modo === 'PUESTO') {
       this.chooseMode(modo);
+    }
+    // Atajo desde la viabilidad (S4): puesto y perfil ya elegidos, se abre en el paso 2.
+    const puesto = params.get('puesto');
+    if (modo === 'PUESTO' && puesto) {
+      this.patch({ puesto, perfil: params.get('perfil') });
+      this.step.set(1);
+      this.prepareStep(1);
     }
   }
 
@@ -257,6 +265,10 @@ export class PlanWizard {
     // El Modo A tambien ofrece un puesto objetivo opcional.
     if (this.positions() === null) {
       this.load(this.api.positions(this.companyId()), this.positions);
+    }
+    const puesto = this.state().puesto;
+    if (this.state().modo === 'PUESTO' && puesto && this.profiles() === null) {
+      this.load(this.api.compatibleProfiles(this.companyId(), puesto), this.profiles);
     }
   }
 

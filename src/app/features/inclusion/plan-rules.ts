@@ -276,3 +276,71 @@ export function transitionAction(current: PlanStatus, target: PlanStatus): Trans
       return { target, label: PLAN_STATUS_LABELS[target], icon: 'arrow-right', confirm: null, danger: false };
   }
 }
+
+// --- viabilidad (S4) ---------------------------------------------------------------
+
+export const CRITICALITY_LABELS: Record<string, string> = {
+  NORMAL: 'Normal',
+  ALTA: 'Alta',
+  CRITICA: 'Crítica',
+};
+
+/** Frase del veredicto del plan por persona. */
+export function personVerdict(habilitacion: Habilitacion, pendientes: number, enProceso: number, conPuesto: boolean): string {
+  switch (habilitacion) {
+    case 'HOY':
+      return conPuesto
+        ? 'Puede empezar hoy: el puesto es compatible y ninguna barrera de los espacios lo impide.'
+        : 'Puede empezar hoy: ninguna barrera de los espacios lo impide.';
+    case 'CON_CAMBIOS':
+      return `Puede empezar cuando terminen ${enProceso === 1 ? 'el ajuste en curso' : `los ${enProceso} ajustes en curso`}.`;
+    case 'NO':
+      return `Aún no: ${pendientes === 1 ? 'falta resolver 1 barrera que impide habilitar' : `faltan resolver ${pendientes} barreras que impiden habilitar`}${
+        enProceso > 0 ? ` y hay ${enProceso} en curso` : ''
+      }.`;
+    case 'SIN_CRUCE':
+      return 'No hay un cruce vigente compatible con el puesto objetivo: revisa la compatibilidad en el Módulo 1.';
+  }
+}
+
+/** Que barreras impiden habilitar, en palabras, segun los parametros de FUNDADES. */
+export function rulesNote(reglas: { urgenciaAltaBloquea: boolean; urgenciaMediaBloquea: boolean; sinSolucionBloquea: boolean }): string {
+  const bloquean: string[] = [];
+  if (reglas.urgenciaAltaBloquea) {
+    bloquean.push('las de urgencia alta');
+  }
+  if (reglas.urgenciaMediaBloquea) {
+    bloquean.push('las de urgencia media');
+  }
+  if (reglas.sinSolucionBloquea) {
+    bloquean.push('las sin solución viable');
+  }
+  const noBloquean: string[] = [];
+  if (!reglas.urgenciaMediaBloquea) {
+    noBloquean.push('las de urgencia media');
+  }
+  if (!reglas.sinSolucionBloquea) {
+    noBloquean.push('las sin solución viable');
+  }
+  const si = bloquean.length > 0 ? `Impiden habilitar ${joinEs(bloquean)}` : 'Ninguna barrera impide habilitar';
+  const no = noBloquean.length > 0 ? `; ${joinEs(noBloquean)} se siguen en el plan pero no lo impiden` : '';
+  return `${si}${no} (parámetros de FUNDADES).`;
+}
+
+/**
+ * Explica una habilitacion que puede parecer contradictoria con el avance:
+ * habilitado con barreras todavia abiertas.
+ */
+export function habilitacionHint(habilitacion: Habilitacion, abiertas: number): string | null {
+  if (habilitacion === 'HOY' && abiertas > 0) {
+    return 'Las barreras abiertas no impiden habilitar: se siguen para completar el plan.';
+  }
+  if (habilitacion === 'CON_CAMBIOS') {
+    return 'Las barreras que impiden habilitar ya están en curso.';
+  }
+  return null;
+}
+
+function joinEs(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+}

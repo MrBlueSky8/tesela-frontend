@@ -3,8 +3,11 @@ import {
   BarrierDraft,
   emptyWizard,
   formatCumplimiento,
+  habilitacionHint,
   isOverdue,
   isSystemDiscarded,
+  personVerdict,
+  rulesNote,
   stepError,
   suggestedDeadline,
   suggestedName,
@@ -122,5 +125,27 @@ describe('transitionAction', () => {
     expect(transitionAction('PAUSADO', 'ACTIVO').label).toBe('Reanudar');
     expect(transitionAction('COMPLETADO', 'ACTIVO').confirm).not.toBeNull();
     expect(transitionAction('ACTIVO', 'ARCHIVADO').danger).toBe(true);
+  });
+});
+
+describe('viabilidad', () => {
+  it('redacta el veredicto por persona', () => {
+    expect(personVerdict('HOY', 0, 0, true)).toContain('Puede empezar hoy');
+    expect(personVerdict('CON_CAMBIOS', 0, 2, true)).toContain('los 2 ajustes en curso');
+    expect(personVerdict('NO', 1, 1, false)).toBe('Aún no: falta resolver 1 barrera que impide habilitar y hay 1 en curso.');
+    expect(personVerdict('NO', 3, 0, false)).toBe('Aún no: faltan resolver 3 barreras que impiden habilitar.');
+    expect(personVerdict('SIN_CRUCE', 0, 0, true)).toContain('Módulo 1');
+  });
+
+  it('explica las reglas por defecto de FUNDADES', () => {
+    expect(rulesNote({ urgenciaAltaBloquea: true, urgenciaMediaBloquea: false, sinSolucionBloquea: false })).toBe(
+      'Impiden habilitar las de urgencia alta; las de urgencia media y las sin solución viable se siguen en el plan pero no lo impiden (parámetros de FUNDADES).',
+    );
+  });
+
+  it('aclara habilitado con barreras abiertas', () => {
+    expect(habilitacionHint('HOY', 2)).not.toBeNull();
+    expect(habilitacionHint('HOY', 0)).toBeNull();
+    expect(habilitacionHint('NO', 3)).toBeNull();
   });
 });

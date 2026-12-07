@@ -1,0 +1,187 @@
+@if (loadError(); as message) {
+  <div class="alert alert-error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+    <button class="btn btn-outline btn-sm vp__retry" type="button" (click)="load()">Reintentar</button>
+  </div>
+} @else if (viability() === null) {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Calculando viabilidad...
+  </div>
+} @else if (viability(); as v) {
+  @if (v.persona; as persona) {
+    <section class="det-card vp__verdict" [class]="'vp__verdict--' + persona.habilitacion" aria-label="Veredicto">
+      <span class="bdg" [class]="habilitacionBadges[persona.habilitacion]">{{ habilitacionLabels[persona.habilitacion] }}</span>
+      <h2 class="vp__question">¿Puedo contratar a {{ plan().postulante?.nombre }}?</h2>
+      <p class="vp__answer">{{ verdict() }}</p>
+      <p class="cell-meta vp__rules"><i class="ti ti-info-circle" aria-hidden="true"></i> {{ rules() }}</p>
+    </section>
+
+    <div class="vp__grid">
+      <section class="det-card" aria-label="Compatibilidad con el puesto">
+        <h3 class="vp__title">Compatibilidad con el puesto</h3>
+        @if (!persona.puesto) {
+          <p class="cell-meta">
+            El plan no tiene puesto objetivo, así que solo se consideran los espacios. Para evaluar el puesto, crea un
+            plan con un puesto objetivo.
+          </p>
+        } @else if (!persona.cruce) {
+          <p class="cell-meta">
+            No hay un cruce vigente de la persona con «{{ persona.puesto }}». Calcúlalo en el Módulo 1.
+          </p>
+        } @else {
+          <div class="vp__cross">
+            <span class="vp__score">{{ persona.cruce.resultado }}<small>/100</small></span>
+            <span>
+              <span class="cell-name">{{ persona.puesto }}</span>
+              <span class="bdg bdg-blue">{{ persona.cruce.categoriaEtiqueta }}</span>
+            </span>
+          </div>
+          @if (persona.cruce.desactualizado) {
+            <p class="alert alert-amber vp__stale" role="status">
+              <i class="ti ti-refresh-alert" aria-hidden="true"></i>
+              <span>El cruce se calculó con una evaluación anterior. Recalcúlalo en el Módulo 1.</span>
+            </p>
+          }
+        }
+      </section>
+
+      <section class="det-card" aria-label="Cambios en los espacios">
+        <h3 class="vp__title">Cambios en los espacios</h3>
+        @if (persona.bloqueantesPendientes.length === 0 && persona.bloqueantesEnProceso.length === 0) {
+          <p class="cell-meta">Ninguna barrera de los espacios impide habilitar.</p>
+        }
+        @for (barrier of persona.bloqueantesPendientes; track barrier.publicId) {
+          <button class="vp__barrier" type="button" (click)="barrierSelected.emit(barrier.publicId)">
+            <span class="bdg bdg-red">Pendiente</span>
+            <span class="vp__barrier-text">{{ barrier.espacio }} · {{ barrier.elemento }}: {{ barrier.barrera }}</span>
+            <i class="ti ti-chevron-right" aria-hidden="true"></i>
+          </button>
+        }
+        @for (barrier of persona.bloqueantesEnProceso; track barrier.publicId) {
+          <button class="vp__barrier" type="button" (click)="barrierSelected.emit(barrier.publicId)">
+            <span class="bdg bdg-amber">En proceso</span>
+            <span class="vp__barrier-text">{{ barrier.espacio }} · {{ barrier.elemento }}: {{ barrier.barrera }}</span>
+            <i class="ti ti-chevron-right" aria-hidden="true"></i>
+          </button>
+        }
+        @if (persona.abiertasNoBloqueantes > 0) {
+          <p class="cell-meta vp__more">
+            Además, {{ persona.abiertasNoBloqueantes }}
+            {{ persona.abiertasNoBloqueantes === 1 ? 'barrera abierta que no impide' : 'barreras abiertas que no impiden' }}
+            habilitar.
+          </p>
+        }
+      </section>
+    </div>
+
+    @if (persona.cruce) {
+      <section class="det-card vp__section" aria-label="Cambios en el puesto">
+        <h3 class="vp__title">Cambios en el puesto</h3>
+        @if (persona.brechas.length === 0) {
+          <p class="cell-meta">La persona cubre lo que exige el puesto en todas las áreas.</p>
+        } @else {
+          <p class="cell-meta">
+            Áreas en las que el puesto exige más de lo que la persona puede hoy, con ajustes de referencia de FUNDADES.
+          </p>
+          <ul class="vp__gaps">
+            @for (gap of gaps(); track gap.areaOrden) {
+              <li class="vp__gap">
+                <div class="vp__gap-head">
+                  <span class="cell-name">{{ gap.areaOrden }}. {{ gap.area }}</span>
+                  <span class="bdg" [class]="gap.criticidad === 'CRITICA' ? 'bdg-red' : gap.criticidad === 'ALTA' ? 'bdg-amber' : 'bdg-gray'">
+                    Criticidad {{ criticalityLabels[gap.criticidad] }}
+                  </span>
+                  <span class="cell-meta">Exige E{{ gap.exigencia }} · puede C{{ gap.capacidad }} · brecha {{ gap.brecha }}</span>
+                </div>
+                @if (gap.ajustesSugeridos.length > 0) {
+                  <ul class="vp__adjustments">
+                    @for (ajuste of gap.ajustesSugeridos; track $index) {
+                      <li>{{ ajuste }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="cell-sub">FUNDADES aún no tiene ajustes de referencia para esta área.</p>
+                }
+              </li>
+            }
+          </ul>
+          @if (hiddenGaps() > 0) {
+            <button class="btn btn-ghost btn-sm" type="button" (click)="showAllGaps.set(!showAllGaps())">
+              {{ showAllGaps() ? 'Ver menos' : 'Ver las ' + hiddenGaps() + ' restantes' }}
+            </button>
+          }
+        }
+      </section>
+
+      @if (persona.alertas.length > 0) {
+        <section class="det-card vp__section" aria-label="Alertas del cruce">
+          <h3 class="vp__title">Alertas del cruce</h3>
+          <ul class="vp__alerts">
+            @for (alert of persona.alertas; track alert.codigo) {
+              <li class="alert" [class.alert-error]="alert.seguridad" [class.alert-amber]="!alert.seguridad">
+                <i class="ti" [class.ti-shield-exclamation]="alert.seguridad" [class.ti-bulb]="!alert.seguridad" aria-hidden="true"></i>
+                <span>
+                  <strong>{{ alert.mensaje }}</strong>
+                  <span class="cell-sub">{{ alert.accionRecomendada }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  }
+
+  @if (v.puesto; as puesto) {
+    <section class="det-card vp__section" aria-label="Perfiles compatibles">
+      <h2 class="vp__question">¿Qué perfiles puede recibir {{ puesto.puesto }} en estos espacios?</h2>
+      <p class="cell-meta vp__rules"><i class="ti ti-info-circle" aria-hidden="true"></i> {{ rules() }}</p>
+
+      @if (puesto.perfiles.length === 0) {
+        <p class="cell-meta">El puesto no tiene perfiles compatibles con un cruce vigente.</p>
+      } @else {
+        <div class="list-tbl">
+          <div class="list-hdr vp__grid-profiles" aria-hidden="true">
+            <span>Perfil</span>
+            <span>Compatibilidad</span>
+            <span>Habilitación</span>
+            <span></span>
+          </div>
+          <ul class="vp__list">
+            @for (profile of puesto.perfiles; track profile.perfilPublicId) {
+              <li class="list-row vp__grid-profiles" [class.vp__own]="profile.delPlan">
+                <span class="vp__cell">
+                  <span class="cell-name">{{ profile.perfil }}</span>
+                  @if (profile.delPlan) {
+                    <span class="cell-sub">Perfil de este plan</span>
+                  }
+                </span>
+                <span class="vp__cell">
+                  <span class="cell-meta">{{ profile.categoriaEtiqueta }}</span>
+                  <span class="cell-sub">{{ profile.resultado }}/100</span>
+                </span>
+                <span class="vp__cell">
+                  <span class="bdg" [class]="habilitacionBadges[profile.habilitacion]">{{ habilitacionLabels[profile.habilitacion] }}</span>
+                  <span class="cell-sub">{{ profileNote(profile) }}</span>
+                </span>
+                <span>
+                  @if (!profile.delPlan && profile.habilitacion !== 'HOY') {
+                    <a
+                      class="btn btn-outline btn-sm"
+                      [routerLink]="['../../nuevo']"
+                      [queryParams]="{ modo: 'PUESTO', puesto: puesto.puestoEvaluacionPublicId, perfil: profile.perfilPublicId }"
+                    >
+                      Crear plan
+                    </a>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  }
+}

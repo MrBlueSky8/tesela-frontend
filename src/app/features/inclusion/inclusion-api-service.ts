@@ -13,6 +13,7 @@ import {
   PlanMode,
   PlanStatus,
   PlanSummary,
+  PlanViability,
   PositionOption,
   ResponsibleOption,
   SiteOption,
@@ -97,6 +98,12 @@ export class InclusionApiService {
   rename(companyPublicId: string, planPublicId: string, nombre: string): Observable<PlanDetail> {
     return this.http
       .patch<ApiResponse<PlanDetail>>(this.planUrl(companyPublicId, planPublicId), { nombre })
+      .pipe(map((response) => response.data));
+  }
+
+  viability(companyPublicId: string, planPublicId: string): Observable<PlanViability> {
+    return this.http
+      .get<ApiResponse<PlanViability>>(`${this.planUrl(companyPublicId, planPublicId)}/viability`)
       .pipe(map((response) => response.data));
   }
 

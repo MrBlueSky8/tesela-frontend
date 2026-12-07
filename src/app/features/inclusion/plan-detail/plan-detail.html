@@ -96,6 +96,9 @@
         </span>
       </div>
       <div class="stat-lbl">Habilitación</div>
+      @if (habilitacionHint(); as hint) {
+        <div class="cell-sub pd__hint">{{ hint }}</div>
+      }
     </div>
   </div>
 
@@ -139,6 +142,18 @@
     </div>
   </section>
 
+  <nav class="pd__tabs" aria-label="Secciones del plan">
+    <button type="button" class="pd__tab" [class.pd__tab--active]="tab() === 'seguimiento'" [attr.aria-pressed]="tab() === 'seguimiento'" (click)="tab.set('seguimiento')">
+      Seguimiento
+    </button>
+    <button type="button" class="pd__tab" [class.pd__tab--active]="tab() === 'viabilidad'" [attr.aria-pressed]="tab() === 'viabilidad'" (click)="tab.set('viabilidad')">
+      Viabilidad
+    </button>
+  </nav>
+
+  @if (tab() === 'viabilidad') {
+    <app-viability-panel [companyPublicId]="company()?.publicId ?? ''" [plan]="current" (barrierSelected)="goToBarrier($event)" />
+  } @else {
   <div class="pd__toolbar">
     <div class="pd__filter" role="group" aria-label="Barreras visibles">
       <button type="button" class="btn btn-sm" [class.btn-teal]="!openOnly()" [class.btn-outline]="openOnly()" (click)="openOnly.set(false)">
@@ -211,7 +226,7 @@
           </div>
           <ul class="pd__list">
             @for (barrier of group.barriers; track barrier.publicId) {
-              <li class="pd__item">
+              <li class="pd__item" [id]="'barrera-' + barrier.publicId">
                 <div class="list-row pd__grid" [class.pd__row--off]="barrier.estado === 'DESCARTADO'">
                   <span class="pd__identity">
                     <span class="cell-name">{{ barrier.elemento }} · {{ barrier.barrera }}</span>
@@ -294,6 +309,8 @@
         </div>
       }
     </section>
+  }
+
   }
 
   @if (addSpaceOpen()) {

@@ -17,6 +17,7 @@ import { ToastService } from '../../../core/services/toast-service';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { AddSpaceDialog } from '../add-space-dialog/add-space-dialog';
 import { BarrierEditor } from '../barrier-editor/barrier-editor';
+import { ViabilityPanel } from '../viability-panel/viability-panel';
 import { InclusionApiService } from '../inclusion-api-service';
 import {
   BARRIER_STATUS_BADGES,
@@ -26,6 +27,7 @@ import {
   formatCumplimiento,
   HABILITACION_BADGES,
   HABILITACION_LABELS,
+  habilitacionHint,
   isOverdue,
   PLAN_MODE_LABELS,
   PLAN_NAME_MAX,
@@ -50,7 +52,7 @@ interface SpaceGroup {
  */
 @Component({
   selector: 'app-plan-detail',
-  imports: [RouterLink, DatePipe, BarrierEditor, AddSpaceDialog, ConfirmDialog],
+  imports: [RouterLink, DatePipe, BarrierEditor, AddSpaceDialog, ConfirmDialog, ViabilityPanel],
   templateUrl: './plan-detail.html',
   styleUrl: './plan-detail.scss',
 })
@@ -65,6 +67,7 @@ export class PlanDetailPage {
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
 
+  readonly tab = signal<'seguimiento' | 'viabilidad'>('seguimiento');
   readonly openOnly = signal(false);
   readonly busy = signal(false);
   readonly pendingAction = signal<TransitionAction | null>(null);
@@ -99,6 +102,11 @@ export class PlanDetailPage {
   readonly actions = computed(() => {
     const plan = this.plan();
     return plan ? plan.transicionesPermitidas.map((target) => transitionAction(plan.estado, target)) : [];
+  });
+
+  readonly habilitacionHint = computed(() => {
+    const plan = this.plan();
+    return plan ? habilitacionHint(plan.indicadores.habilitacion, plan.indicadores.abiertas) : null;
   });
 
   readonly profileIds = computed(() => this.plan()?.perfiles.map((p) => p.publicId) ?? []);
@@ -162,6 +170,17 @@ export class PlanDetailPage {
 
   listPath(plan: PlanDetail): string {
     return plan.modo === 'PERSONA' ? '../../personas' : '../../puestos';
+  }
+
+  /** Desde la viabilidad: muestra la barrera en el seguimiento y la abre para editar. */
+  goToBarrier(barrierPublicId: string): void {
+    this.tab.set('seguimiento');
+    this.openOnly.set(false);
+    const barrier = this.plan()?.barreras.find((b) => b.publicId === barrierPublicId);
+    if (barrier && this.plan()?.editable) {
+      this.openEditor(barrier);
+    }
+    setTimeout(() => document.getElementById('barrera-' + barrierPublicId)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   }
 
   // --- estado ---------------------------------------------------------------------

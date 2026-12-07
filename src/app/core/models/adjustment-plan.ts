@@ -184,3 +184,88 @@ export interface SpaceOption {
   barrerasAlta: number;
   fechaEvaluacion: string | null;
 }
+
+// --- viabilidad (S4) -------------------------------------------------------------
+
+export interface ViabilityRules {
+  urgenciaAltaBloquea: boolean;
+  urgenciaMediaBloquea: boolean;
+  sinSolucionBloquea: boolean;
+}
+
+export interface ViabilityCross {
+  publicId: string;
+  resultado: number;
+  categoria: string;
+  categoriaEtiqueta: string;
+  desactualizado: boolean;
+}
+
+export interface ViabilityGap {
+  areaOrden: number;
+  area: string;
+  grupo: string;
+  exigencia: number;
+  capacidad: number;
+  brecha: number;
+  criticidad: 'NORMAL' | 'ALTA' | 'CRITICA';
+  ajustesSugeridos: string[];
+}
+
+export interface ViabilityAlert {
+  codigo: string;
+  tipo: string;
+  seguridad: boolean;
+  mensaje: string;
+  accionRecomendada: string;
+}
+
+export interface ViabilityBarrier {
+  publicId: string;
+  espacio: string;
+  elemento: string;
+  barrera: string;
+  urgencia: string;
+  estado: BarrierStatus;
+  sinSolucion: boolean;
+}
+
+export interface PersonViability {
+  habilitacion: Habilitacion;
+  /** Puesto objetivo; null si el plan no tiene. */
+  puesto: string | null;
+  cruce: ViabilityCross | null;
+  brechas: ViabilityGap[];
+  alertas: ViabilityAlert[];
+  bloqueantesPendientes: ViabilityBarrier[];
+  bloqueantesEnProceso: ViabilityBarrier[];
+  abiertasNoBloqueantes: number;
+}
+
+export interface ProfileViability {
+  perfilPublicId: string;
+  perfil: string;
+  orden: number;
+  categoria: string;
+  categoriaEtiqueta: string;
+  resultado: number;
+  habilitacion: Habilitacion;
+  bloqueantesPendientes: number;
+  bloqueantesEnProceso: number;
+  /** Barreras bloqueantes de ese perfil que este plan no sigue. */
+  fueraDelPlan: number;
+  delPlan: boolean;
+}
+
+export interface PositionViability {
+  puestoEvaluacionPublicId: string;
+  puesto: string;
+  perfiles: ProfileViability[];
+}
+
+export interface PlanViability {
+  modo: PlanMode;
+  reglas: ViabilityRules;
+  persona: PersonViability | null;
+  puesto: PositionViability | null;
+}
