@@ -92,7 +92,7 @@
             <select class="fsel" id="pw-objetivo" [value]="state().puestoObjetivo ?? ''" (change)="onTargetPosition($event)">
               <option value="">Sin puesto objetivo</option>
               @for (position of positions() ?? []; track position.evaluacionPublicId) {
-                <option [value]="position.evaluacionPublicId">{{ position.puesto }}</option>
+                <option [value]="position.evaluacionPublicId" [selected]="position.evaluacionPublicId === state().puestoObjetivo">{{ position.puesto }}</option>
               }
             </select>
             <span class="fi-hint">Con un puesto, la habilitación también considera el cruce de la persona con él.</span>
@@ -113,7 +113,7 @@
             <select class="fsel" id="pw-puesto" [value]="state().puesto ?? ''" (change)="onPosition($event)">
               <option value="">Elige un puesto</option>
               @for (position of positions(); track position.evaluacionPublicId) {
-                <option [value]="position.evaluacionPublicId">{{ position.puesto }}</option>
+                <option [value]="position.evaluacionPublicId" [selected]="position.evaluacionPublicId === state().puesto">{{ position.puesto }}</option>
               }
             </select>
           </div>

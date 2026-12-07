@@ -34,9 +34,10 @@
         [disabled]="responsibles() === null"
         (change)="onResponsible($event)"
       >
-        <option value="">Sin responsable</option>
+        <option value="" [selected]="!draft().responsable">Sin responsable</option>
+        <!-- [selected] por opcion: la lista llega despues que el valor y el select no lo reaplicaria. -->
         @for (person of responsibles() ?? []; track person.publicId) {
-          <option [value]="person.publicId">{{ person.nombre }}</option>
+          <option [value]="person.publicId" [selected]="person.publicId === draft().responsable">{{ person.nombre }}</option>
         }
       </select>
       @if (responsibles() === null) {
