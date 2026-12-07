@@ -228,6 +228,13 @@
                     @if (space.barrerasAlta > 0) {
                       · {{ space.barrerasAlta }} urgentes
                     }
+                  } @else if (space.situacion === 'SIN_EVALUAR' && canEvaluateSpaces() && state().sede) {
+                    <a
+                      class="pw__evaluate"
+                      [routerLink]="['/modulos/accesibilidad', 'sedes', state().sede, 'espacios', space.publicId]"
+                    >
+                      Evaluar en Accesibilidad
+                    </a>
                   }
                 </span>
               </label>

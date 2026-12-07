@@ -11,6 +11,7 @@ import {
   CreateSpaceRequest,
   EvaluationSummary,
   EvaluatorOption,
+  FindingsView,
   RecordStatus,
   ResultUpdate,
   SiteAreaItem,
@@ -171,6 +172,10 @@ export class AccessibilityApiService {
     return this.http
       .patch<ApiResponse<ChecklistView>>(this.evaluationUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId), { modo })
       .pipe(map((response) => response.data));
+  }
+
+  findings(companyPublicId: string, sitePublicId: string, spacePublicId: string, evaluationPublicId: string): Observable<FindingsView> {
+    return this.get<FindingsView>(`${this.evaluationUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId)}/findings`);
   }
 
   publish(companyPublicId: string, sitePublicId: string, spacePublicId: string, evaluationPublicId: string): Observable<EvaluationSummary> {

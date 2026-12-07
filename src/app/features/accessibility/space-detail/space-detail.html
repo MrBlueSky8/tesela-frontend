@@ -144,10 +144,35 @@
       </button>
     }
     @if (vigente(); as v) {
+      <a class="btn btn-outline btn-sm sd__view" [routerLink]="findingsLink(v.publicId)">
+        <i class="ti ti-flag" aria-hidden="true"></i>
+        Ver hallazgos
+      </a>
       <a class="btn btn-outline btn-sm sd__view" [routerLink]="evaluationLink(v.publicId)">
         <i class="ti ti-eye" aria-hidden="true"></i>
         Ver evaluación vigente
       </a>
+    }
+
+    @if (history().length > 0) {
+      <h3 class="sd__subsection">Historial</h3>
+      <ul class="sd__history">
+        @for (e of history(); track e.publicId) {
+          <li class="sd__history-row">
+            <span class="bdg" [class.bdg-green]="e.estado === 'VIGENTE'" [class.bdg-gray]="e.estado !== 'VIGENTE'">
+              {{ e.estado === 'VIGENTE' ? 'Vigente' : 'Reemplazada' }}
+            </span>
+            <span class="sd__history-main">
+              <span class="cell-name">{{ e.fechaFinalizacion | date: 'dd/MM/yyyy HH:mm' }}</span>
+              <span class="cell-sub">
+                {{ e.evaluador.nombre }} · {{ e.modo === 'DETALLADO' ? 'Detallado' : 'Simplificado' }} ·
+                {{ e.contadores.noCumple }} {{ e.contadores.noCumple === 1 ? 'barrera' : 'barreras' }}
+              </span>
+            </span>
+            <a class="btn btn-outline btn-sm" [routerLink]="findingsLink(e.publicId)">Hallazgos</a>
+          </li>
+        }
+      </ul>
     }
   </section>
 

@@ -201,6 +201,14 @@
           @if (!group.space.evaluado) {
             <span class="bdg bdg-gray">Pendiente de evaluar</span>
           }
+          @if (!group.space.activo) {
+            <span class="bdg bdg-amber">Inactivo en Accesibilidad</span>
+          }
+          @if (!group.retired && canOpenAccessibility()) {
+            <a class="pd__m2-link" [routerLink]="['/modulos/accesibilidad', 'sedes', current.sede.publicId, 'espacios', group.space.publicId]">
+              Ver en Accesibilidad
+            </a>
+          }
         </h2>
         @if (current.editable && !group.retired) {
           <button class="btn btn-ghost-red btn-sm" type="button" [disabled]="busy()" (click)="spaceToRemove.set(group.space)">
@@ -243,6 +251,15 @@
                       }
                     </span>
                     <span class="cell-sub">Solución: {{ barrier.solucionRecomendada }}</span>
+                    @if (canOpenAccessibility()) {
+                      <a
+                        class="pd__m2-link"
+                        [routerLink]="['/modulos/accesibilidad', 'sedes', current.sede.publicId, 'espacios', barrier.espacioPublicId, 'evaluacion', barrier.evaluacionPublicId, 'hallazgos']"
+                        [fragment]="'hallazgo-' + barrier.resultadoPublicId"
+                      >
+                        Ver hallazgo
+                      </a>
+                    }
                     @if (barrier.observaciones) {
                       <span class="cell-sub pd__obs">«{{ barrier.observaciones }}»</span>
                     }

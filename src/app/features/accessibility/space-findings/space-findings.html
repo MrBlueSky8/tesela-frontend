@@ -1,0 +1,181 @@
+<a class="sf__back" [routerLink]="detailLink">
+  <i class="ti ti-arrow-left" aria-hidden="true"></i>
+  Volver al espacio
+</a>
+
+@if (loadError(); as message) {
+  <div class="alert alert-error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+    <button class="btn btn-outline btn-sm" type="button" (click)="load()">Reintentar</button>
+  </div>
+} @else if (view(); as current) {
+  @let ev = current.evaluacion;
+  <div class="ph-row">
+    <div>
+      <div class="ph-t sf__title">
+        Hallazgos — {{ current.espacio.nombre }}
+        <span class="bdg" [class]="stateTones[current.estado]">{{ stateLabels[current.estado] }}</span>
+      </div>
+      <div class="ph-s">
+        {{ current.sede.nombre }} · Evaluador: {{ ev.evaluador.nombre }} ·
+        @switch (ev.estado) {
+          @case ('BORRADOR') {
+            Borrador
+          }
+          @case ('REEMPLAZADA') {
+            Reemplazada (publicada el {{ ev.fechaFinalizacion | date: 'dd/MM/yyyy' }})
+          }
+          @default {
+            Vigente desde {{ ev.fechaFinalizacion | date: 'dd/MM/yyyy' }}
+          }
+        }
+      </div>
+    </div>
+    <a class="btn btn-outline btn-sm" [routerLink]="checklistLink">
+      <i class="ti ti-list-check" aria-hidden="true"></i>
+      {{ ev.estado === 'BORRADOR' ? 'Volver al checklist' : 'Ver checklist' }}
+    </a>
+  </div>
+
+  @if (ev.estado === 'BORRADOR') {
+    <p class="alert alert-amber" role="status">
+      <i class="ti ti-eye" aria-hidden="true"></i>
+      <span>Vista previa de un borrador: estos hallazgos llegan a los planes recién al publicar la evaluación.</span>
+    </p>
+  } @else if (ev.estado === 'REEMPLAZADA') {
+    <p class="alert alert-amber" role="status">
+      <i class="ti ti-history" aria-hidden="true"></i>
+      <span>Evaluación reemplazada por una más reciente: se conserva como historial.</span>
+    </p>
+  }
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-val sf__bad">{{ counts().alta }}</div>
+      <div class="stat-lbl">Barreras de urgencia alta</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val sf__warn">{{ counts().media }}</div>
+      <div class="stat-lbl">Barreras de urgencia media</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val sf__ok">{{ ev.contadores.cumple }}</div>
+      <div class="stat-lbl">Ítems que cumplen</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">{{ ev.contadores.noAplica }}</div>
+      <div class="stat-lbl">No aplica</div>
+    </div>
+  </div>
+
+  @if (current.barreras.length === 0) {
+    <div class="empty-state">
+      <i class="ti ti-circle-check" aria-hidden="true"></i>
+      <p>No se identificaron barreras: el espacio es accesible según esta evaluación.</p>
+    </div>
+  } @else {
+    <section class="det-card" aria-labelledby="sf-perfiles">
+      <h2 class="sf__section" id="sf-perfiles">Perfiles afectados</h2>
+      <p class="cell-meta sf__hint">Barreras que afectan a cada perfil según la matriz criterio-perfil. Elige uno para filtrar.</p>
+      <div class="sf__table-wrap">
+        <table class="sf__table">
+          <thead>
+            <tr>
+              <th scope="col">Perfil</th>
+              <th scope="col">Barreras</th>
+              <th scope="col">Urgencia alta</th>
+              <th scope="col">Sin solución viable</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of summary(); track row.perfil.publicId) {
+              <tr [class.sf__row--on]="profile() === row.perfil.publicId">
+                <td>
+                  <button
+                    class="sf__profile"
+                    type="button"
+                    [attr.aria-pressed]="profile() === row.perfil.publicId"
+                    (click)="toggleProfile(row.perfil.publicId)"
+                  >
+                    {{ row.perfil.nombre }}
+                  </button>
+                </td>
+                <td>{{ row.barreras }}</td>
+                <td>{{ row.alta }}</td>
+                <td>{{ row.sinSolucion }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="cell-meta sf__count" role="status">
+      {{ visible().length }} {{ visible().length === 1 ? 'barrera' : 'barreras' }}
+      @if (profile()) {
+        para el perfil elegido ·
+        <button class="sf__link" type="button" (click)="profile.set(null)">Ver todas</button>
+      }
+    </p>
+
+    <ul class="sf__cards">
+      @for (b of visible(); track b.resultadoPublicId) {
+        @let corr = correctabilityTag(b.correctibilidad);
+        <li
+          class="sf__card"
+          [id]="anchor(b.resultadoPublicId)"
+          [class.sf__card--target]="highlighted() === anchor(b.resultadoPublicId)"
+        >
+          <div class="sf__card-head">
+            <div>
+              <div class="cell-name">
+                {{ b.elemento }}
+                @if (measuredLabel(b); as m) {
+                  <span class="cell-sub">({{ m }})</span>
+                }
+              </div>
+              <div class="cell-sub">{{ b.norma }} · {{ b.referencia }} · {{ b.tipoElemento }}</div>
+            </div>
+            <span class="sf__tags">
+              <span class="bdg" [class.bdg-red]="b.urgencia === 'ALTA'" [class.bdg-amber]="b.urgencia !== 'ALTA'">
+                {{ b.urgencia === 'ALTA' ? 'Alta' : 'Media' }}
+              </span>
+              @if (corr) {
+                <span class="bdg" [class]="corr.tone">{{ corr.label }}</span>
+              }
+            </span>
+          </div>
+          <p class="sf__indicator">{{ b.indicador }}</p>
+          <div class="sf__body">
+            <div>
+              <div class="det-lbl">Barrera identificada</div>
+              <div class="det-val">{{ b.barrera }}</div>
+            </div>
+            <div>
+              <div class="det-lbl">Solución recomendada</div>
+              <div class="det-val">{{ b.solucionRecomendada }}</div>
+              @if (b.solucionAlternativa) {
+                <div class="det-lbl sf__alt">Solución alternativa</div>
+                <div class="det-val">{{ b.solucionAlternativa }}</div>
+              }
+            </div>
+          </div>
+          <div class="sf__profiles">
+            <span class="det-lbl">Perfiles afectados:</span>
+            @for (p of b.perfiles; track p.publicId) {
+              <span class="sf__chip">{{ p.nombre }}</span>
+            } @empty {
+              <span class="cell-meta">Sin perfiles asociados en la matriz.</span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+} @else {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando hallazgos...
+  </div>
+}

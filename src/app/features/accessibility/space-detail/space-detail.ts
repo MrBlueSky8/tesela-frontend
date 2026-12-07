@@ -63,6 +63,8 @@ export class SpaceDetailPage {
   readonly choosingEvaluator = signal(false);
   readonly draft = computed(() => this.evaluations().find((e) => e.estado === 'BORRADOR') ?? null);
   readonly vigente = computed(() => this.evaluations().find((e) => e.estado === 'VIGENTE') ?? null);
+  /** Evaluaciones publicadas: la vigente y las reemplazadas (S3). */
+  readonly history = computed(() => this.evaluations().filter((e) => e.estado !== 'BORRADOR'));
 
   readonly badge = computed(() => {
     const current = this.detail();
@@ -89,6 +91,10 @@ export class SpaceDetailPage {
 
   evaluationLink(evaluationPublicId: string): string[] {
     return spaceLink(this.sitePublicId, this.spacePublicId, 'evaluacion', evaluationPublicId);
+  }
+
+  findingsLink(evaluationPublicId: string): string[] {
+    return spaceLink(this.sitePublicId, this.spacePublicId, 'evaluacion', evaluationPublicId, 'hallazgos');
   }
 
   /** Un Evaluador de la sede inicia directo; quien no la tiene asignada elige al evaluador. */

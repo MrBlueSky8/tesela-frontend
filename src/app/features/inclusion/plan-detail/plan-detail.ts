@@ -63,6 +63,8 @@ export class PlanDetailPage {
   private readonly planPublicId = inject(ActivatedRoute).snapshot.paramMap.get('planPublicId') ?? '';
 
   readonly company = this.companyContext.company;
+  /** Enlaces al Modulo 2: solo para quien tiene su privilegio (S3, Hito 5). */
+  readonly canOpenAccessibility = computed(() => this.companyContext.hasAnyPrivilege(['PLANES_ACCESIBILIDAD']));
   readonly plan = signal<PlanDetail | null>(null);
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
@@ -129,7 +131,7 @@ export class PlanDetailPage {
     const orphan = plan.barreras.filter((b) => !linked.has(b.espacioPublicId) && visible(b));
     if (orphan.length > 0) {
       groups.push({
-        space: { publicId: '__retirados', nombre: 'Espacios retirados del plan', tipo: '', evaluado: true },
+        space: { publicId: '__retirados', nombre: 'Espacios retirados del plan', tipo: '', evaluado: true, activo: true },
         retired: true,
         barriers: orphan,
       });

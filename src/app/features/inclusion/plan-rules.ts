@@ -386,7 +386,7 @@ export function reportGroups(
   const retiradas = visibles.filter((b) => !linked.has(b.espacioPublicId));
   if (retiradas.length > 0) {
     groups.push({
-      space: { publicId: '__retirados', nombre: 'Espacios retirados del plan', tipo: '', evaluado: true },
+      space: { publicId: '__retirados', nombre: 'Espacios retirados del plan', tipo: '', evaluado: true, activo: true },
       retirado: true,
       barreras: retiradas.sort(compareForReport),
     });

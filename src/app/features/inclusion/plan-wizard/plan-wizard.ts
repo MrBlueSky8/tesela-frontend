@@ -48,6 +48,8 @@ export class PlanWizard {
   private readonly route = inject(ActivatedRoute);
 
   readonly company = this.companyContext.company;
+  /** Puede ir a evaluar los espacios pendientes en el Modulo 2 (S3, Hito 5). */
+  readonly canEvaluateSpaces = computed(() => this.companyContext.hasAnyPrivilege(['PLANES_ACCESIBILIDAD']));
   readonly steps = WIZARD_STEPS;
   readonly modeLabels = PLAN_MODE_LABELS;
   readonly situationLabels = SPACE_SITUATION_LABELS;

@@ -98,3 +98,34 @@
 .sd__view {
   margin-left: 8px;
 }
+
+.sd__subsection {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sd__history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sd__history-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+}
+
+.sd__history-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

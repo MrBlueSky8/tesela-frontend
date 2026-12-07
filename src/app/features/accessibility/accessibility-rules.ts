@@ -95,7 +95,7 @@ export function spaceBadge(space: SpaceSummary): Badge {
       if (space.barrerasMedia > 0) {
         return { label: `${space.barrerasMedia} barr. media`, tone: 'bdg-amber' };
       }
-      return { label: 'Sin barreras', tone: 'bdg-green' };
+      return { label: 'Accesible', tone: 'bdg-green' };
   }
 }
 

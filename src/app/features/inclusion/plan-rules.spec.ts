@@ -166,7 +166,7 @@ describe('informe imprimible', () => {
       motivoDescarte: null,
       ...cambios,
     }) as PlanBarrier;
-  const espacio = { publicId: 'esp_1', nombre: 'Ingreso', tipo: 'Almacén', evaluado: true };
+  const espacio = { publicId: 'esp_1', nombre: 'Ingreso', tipo: 'Almacén', evaluado: true, activo: true };
 
   it('ordena por urgencia, prioridad, estado y criterio', () => {
     const lista = [

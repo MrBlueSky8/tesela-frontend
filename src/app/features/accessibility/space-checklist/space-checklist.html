@@ -24,6 +24,13 @@
     </div>
   </div>
 
+  <div class="sc__links">
+    <a class="btn btn-outline btn-sm" [routerLink]="findingsLink">
+      <i class="ti ti-flag" aria-hidden="true"></i>
+      {{ editable() ? 'Vista previa de hallazgos' : 'Ver hallazgos' }}
+    </a>
+  </div>
+
   @if (editable()) {
     <div class="sc__modes" role="radiogroup" aria-label="Modo de evaluación">
       @for (mode of modes; track mode) {

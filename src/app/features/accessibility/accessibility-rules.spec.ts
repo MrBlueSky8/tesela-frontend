@@ -53,7 +53,7 @@ describe('spaceBadge', () => {
       tone: 'bdg-red',
     });
     expect(spaceBadge(space({ evaluacion: 'EVALUADA', barrerasMedia: 1 })).tone).toBe('bdg-amber');
-    expect(spaceBadge(space({ evaluacion: 'EVALUADA' })).label).toBe('Sin barreras');
+    expect(spaceBadge(space({ evaluacion: 'EVALUADA' })).label).toBe('Accesible');
     expect(spaceBadge(space({ evaluacion: 'SIN_ELEMENTOS', elementos: 0 })).label).toBe('Sin elementos');
     expect(spaceBadge(space({ evaluacion: 'EN_BORRADOR' })).label).toBe('En evaluación');
     expect(spaceBadge(space({ estado: 'INACTIVE', evaluacion: 'EVALUADA', barrerasAlta: 3 })).label).toBe('Inactivo');

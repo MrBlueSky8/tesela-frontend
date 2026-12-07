@@ -40,6 +40,7 @@ export class SpaceChecklistPage {
   readonly spacePublicId = this.route.snapshot.paramMap.get('spacePublicId') ?? '';
   readonly evaluationPublicId = this.route.snapshot.paramMap.get('evaluationPublicId') ?? '';
   readonly detailLink = spaceLink(this.sitePublicId, this.spacePublicId);
+  readonly findingsLink = spaceLink(this.sitePublicId, this.spacePublicId, 'evaluacion', this.evaluationPublicId, 'hallazgos');
   readonly modeLabels = MODE_LABELS;
   readonly modes: SpaceEvaluationMode[] = ['DETALLADO', 'SIMPLIFICADO'];
   readonly elementIcon = elementTypeIcon;
@@ -137,7 +138,7 @@ export class SpaceChecklistPage {
     this.api.publish(this.companyId(), this.sitePublicId, this.spacePublicId, this.evaluationPublicId).subscribe({
       next: () => {
         this.toast.success('Evaluación publicada.');
-        void this.router.navigate(this.detailLink);
+        void this.router.navigate(this.findingsLink);
       },
       error: (error: unknown) => {
         this.busy.set(false);

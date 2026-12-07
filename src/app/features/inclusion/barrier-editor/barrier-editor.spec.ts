@@ -33,6 +33,8 @@ describe('BarrierEditor', () => {
       solucionParcial: false,
       observaciones: null,
       fechaActualizacion: '2026-12-07T07:00:00.123456Z',
+      evaluacionPublicId: 'eev_1',
+      resultadoPublicId: 'eer_1',
       ...cambios,
     };
   }

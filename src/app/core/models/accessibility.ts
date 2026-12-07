@@ -177,3 +177,41 @@ export interface ResultUpdate {
   fila: ChecklistRow;
   contadores: EvaluationCounters;
 }
+
+// --- hallazgos (S3, Hito 5) ----------------------------------------------------
+
+export type AccessibilityState = 'SIN_EVALUAR' | 'CON_BARRERAS' | 'ACCESIBLE';
+
+export interface FindingProfile {
+  publicId: string;
+  nombre: string;
+  orden: number | null;
+}
+
+export interface Finding {
+  resultadoPublicId: string;
+  elemento: string;
+  tipoElemento: string;
+  criterioOrden: number;
+  norma: string;
+  referencia: string;
+  indicador: string;
+  barrera: string;
+  solucionRecomendada: string;
+  solucionAlternativa: string | null;
+  /** ALTA o MEDIA. */
+  urgencia: string;
+  correctibilidad: Correctability | null;
+  valorMedido: number | null;
+  unidad: string | null;
+  dimension: string | null;
+  perfiles: FindingProfile[];
+}
+
+export interface FindingsView {
+  evaluacion: EvaluationSummary;
+  espacio: AccessibilityRef;
+  sede: AccessibilityRef;
+  estado: AccessibilityState;
+  barreras: Finding[];
+}

@@ -46,6 +46,8 @@ export interface PlanSpace {
   nombre: string;
   tipo: string;
   evaluado: boolean;
+  /** false si se desactivo en el Modulo 2: el plan lo conserva (S3, Hito 5). */
+  activo: boolean;
 }
 
 export interface PlanBarrier {
@@ -71,6 +73,9 @@ export interface PlanBarrier {
   observaciones: string | null;
   /** Se devuelve al guardar para detectar ediciones simultaneas. */
   fechaActualizacion: string;
+  /** Evaluacion y resultado del Modulo 2 de donde sale: enlace al hallazgo (S3, Hito 5). */
+  evaluacionPublicId: string;
+  resultadoPublicId: string;
 }
 
 export interface PlanDetail {
