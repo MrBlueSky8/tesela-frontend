@@ -1,0 +1,51 @@
+<app-modal-shell title="Mover espacio" icon="folder-share" size="narrow" (closed)="closed.emit()">
+  <div class="modal-body">
+    <p class="cell-meta msd__hint">¿A qué área va «{{ spaceName() }}»?</p>
+    <div class="msd__options" role="radiogroup" aria-label="Área de destino">
+      <button
+        type="button"
+        role="radio"
+        class="msd__option"
+        [class.msd__option--on]="selected() === null"
+        [attr.aria-checked]="selected() === null"
+        (click)="selected.set(null)"
+      >
+        <i class="ti ti-folder-open" aria-hidden="true"></i>
+        Sin área asignada
+      </button>
+      @for (area of areas(); track area.publicId) {
+        <button
+          type="button"
+          role="radio"
+          class="msd__option"
+          [class.msd__option--on]="selected() === area.publicId"
+          [attr.aria-checked]="selected() === area.publicId"
+          (click)="selected.set(area.publicId)"
+        >
+          <i class="ti ti-folder" aria-hidden="true"></i>
+          {{ area.nombre }}
+        </button>
+      }
+    </div>
+    @if (error(); as message) {
+      <p class="alert alert-error" role="alert">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </p>
+    }
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-outline btn-sm" type="button" (click)="closed.emit()">Cancelar</button>
+    <button
+      class="btn btn-teal btn-sm"
+      type="button"
+      [disabled]="busy() || selected() === currentAreaId()"
+      (click)="moved.emit(selected())"
+    >
+      @if (busy()) {
+        <span class="ts-spinner" aria-hidden="true"></span>
+      }
+      Mover
+    </button>
+  </div>
+</app-modal-shell>

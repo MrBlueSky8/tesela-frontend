@@ -37,7 +37,6 @@ import { CompatibilityReport } from './features/compatibility/compatibility-repo
 import { ModulePositionsPage } from './features/compatibility/positions-page/module-positions-page';
 import { PositionCrosses } from './features/compatibility/position-crosses/position-crosses';
 import { PositionEvaluation } from './features/compatibility/position-evaluation/position-evaluation';
-import { PlaceholderPage } from './features/placeholder/placeholder-page';
 import { MainLayout } from './layout/main-layout/main-layout';
 
 export const routes: Routes = [
@@ -338,14 +337,37 @@ export const routes: Routes = [
             ],
           },
           {
+            // Modulo 2 (Hito 5). Carga diferida; las rutas hijas tienen varios tramos.
             path: 'accesibilidad',
-            component: PlaceholderPage,
-            data: {
-              breadcrumb: 'Accesibilidad',
-              title: 'Accesibilidad',
-              description: 'Módulo 2: diagnóstico de accesibilidad de las instalaciones.',
-              privileges: ['PLANES_ACCESIBILIDAD'],
-            },
+            data: { breadcrumb: 'Accesibilidad', privileges: ['PLANES_ACCESIBILIDAD'] },
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./features/accessibility/accessibility-home/accessibility-home').then(
+                    (m) => m.AccessibilityHome,
+                  ),
+                data: { breadcrumb: '' },
+              },
+              {
+                path: 'sedes/:sitePublicId/espacios/nuevo',
+                loadComponent: () =>
+                  import('./features/accessibility/space-wizard/space-wizard').then((m) => m.SpaceWizard),
+                data: { breadcrumb: 'Nuevo espacio' },
+              },
+              {
+                path: 'sedes/:sitePublicId/espacios/:spacePublicId/elementos',
+                loadComponent: () =>
+                  import('./features/accessibility/space-elements/space-elements').then((m) => m.SpaceElementsPage),
+                data: { breadcrumb: 'Elementos' },
+              },
+              {
+                path: 'sedes/:sitePublicId/espacios/:spacePublicId',
+                loadComponent: () =>
+                  import('./features/accessibility/space-detail/space-detail').then((m) => m.SpaceDetailPage),
+                data: { breadcrumb: 'Espacio' },
+              },
+            ],
           },
           {
             // Modulo 3 (Hito 6). Carga diferida para no engordar el bundle inicial.

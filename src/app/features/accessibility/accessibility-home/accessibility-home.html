@@ -1,0 +1,255 @@
+<div class="ah">
+  <div class="ph-row">
+    <div>
+      <div class="ph-t">Diagnóstico de accesibilidad</div>
+      <div class="ph-s">
+        Módulo 2
+        @if (company(); as current) {
+          · {{ current.nombre }}
+        }
+      </div>
+    </div>
+    @if (site()) {
+      <div class="ah__head-actions">
+        <button class="btn btn-outline btn-sm" type="button" (click)="openAreaDialog('nueva')">
+          <i class="ti ti-folder-plus" aria-hidden="true"></i>
+          Nueva área
+        </button>
+        <button class="btn btn-teal btn-sm" type="button" (click)="newSpace(null)">
+          <i class="ti ti-plus" aria-hidden="true"></i>
+          Nuevo espacio
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (sites() === null && !loadError()) {
+    <div class="ts-loading" role="status">
+      <span class="ts-spinner" aria-hidden="true"></span>
+      Cargando sedes...
+    </div>
+  } @else if (sites()?.length === 0) {
+    <div class="empty-state">
+      <i class="ti ti-building" aria-hidden="true"></i>
+      <p>No tienes sedes asignadas en este módulo. Pide a un administrador que te asigne una.</p>
+    </div>
+  } @else {
+    @if (sites(); as list) {
+      <div class="ah__toolbar">
+        @if (list.length > 1) {
+          <div class="fg ah__site">
+            <label class="fl" for="ah-sede">Sede</label>
+            <select class="fsel" id="ah-sede" (change)="onSite($event)">
+              <option value="" disabled [selected]="!site()">Elige una sede</option>
+              @for (s of list; track s.publicId) {
+                <option [value]="s.publicId" [selected]="site() === s.publicId">{{ s.nombre }}{{ s.ciudad ? ' · ' + s.ciudad : '' }}</option>
+              }
+            </select>
+          </div>
+        } @else if (currentSite(); as current) {
+          <div class="ah__site-name">
+            <i class="ti ti-building" aria-hidden="true"></i>
+            {{ current.nombre }}{{ current.ciudad ? ' · ' + current.ciudad : '' }}
+          </div>
+        }
+        @if (site()) {
+          <label class="ah__toggle">
+            <input type="checkbox" [checked]="includeInactive()" (change)="toggleInactive($event)" />
+            Mostrar espacios inactivos
+          </label>
+        }
+      </div>
+    }
+
+    @if (loadError(); as message) {
+      <div class="alert alert-error" role="alert">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+        <button class="btn btn-outline btn-sm" type="button" (click)="load()">Reintentar</button>
+      </div>
+    } @else if (!site()) {
+      <div class="empty-state">
+        <i class="ti ti-map-pin" aria-hidden="true"></i>
+        <p>Elige una sede para ver sus espacios.</p>
+      </div>
+    } @else if (loading() && spaces().length === 0) {
+      <div class="ts-loading" role="status">
+        <span class="ts-spinner" aria-hidden="true"></span>
+        Cargando espacios...
+      </div>
+    } @else {
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-val">{{ stats().total }}</div>
+          <div class="stat-lbl">Espacios</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">{{ stats().evaluados }}</div>
+          <div class="stat-lbl">Evaluados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">{{ stats().conBarreras }}</div>
+          <div class="stat-lbl">Con barreras</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">{{ stats().pendientes }}</div>
+          <div class="stat-lbl">Por evaluar</div>
+        </div>
+      </div>
+
+      @for (group of groups(); track group.area?.publicId ?? 'sin-area') {
+        <section class="ah__area" [attr.aria-label]="group.area?.nombre ?? 'Sin área asignada'">
+          <div class="ah__area-head">
+            <i
+              class="ti"
+              [class.ti-folder]="group.area"
+              [class.ti-folder-open]="!group.area"
+              aria-hidden="true"
+            ></i>
+            <h2 class="ah__area-name">{{ group.area?.nombre ?? 'Sin área asignada' }}</h2>
+            <span class="cell-meta">
+              {{ group.spaces.length }} {{ group.spaces.length === 1 ? 'espacio' : 'espacios' }}
+            </span>
+            <span class="ah__area-actions">
+              @if (group.area; as area) {
+                <button
+                  class="ah__icon-btn"
+                  type="button"
+                  [attr.aria-label]="'Agregar espacio a ' + area.nombre"
+                  (click)="newSpace(area)"
+                >
+                  <i class="ti ti-plus" aria-hidden="true"></i>
+                </button>
+                <button
+                  class="ah__icon-btn"
+                  type="button"
+                  [attr.aria-label]="'Renombrar el área ' + area.nombre"
+                  (click)="openAreaDialog(area)"
+                >
+                  <i class="ti ti-pencil" aria-hidden="true"></i>
+                </button>
+                <button
+                  class="ah__icon-btn"
+                  type="button"
+                  [attr.aria-label]="
+                    area.espacios + area.espaciosInactivos > 0
+                      ? 'Para eliminar el área ' + area.nombre + ', primero mueve sus espacios'
+                      : 'Eliminar el área ' + area.nombre
+                  "
+                  [attr.title]="area.espacios + area.espaciosInactivos > 0 ? 'Mueve sus espacios (también los inactivos) antes de eliminarla' : null"
+                  [disabled]="area.espacios + area.espaciosInactivos > 0"
+                  (click)="areaToDelete.set(area)"
+                >
+                  <i class="ti ti-trash" aria-hidden="true"></i>
+                </button>
+              }
+            </span>
+          </div>
+
+          @if (group.spaces.length === 0) {
+            <p class="ah__area-empty">
+              Sin espacios.
+              <button class="ah__link" type="button" (click)="newSpace(group.area)">Agregar uno</button>
+            </p>
+          } @else {
+            <ul class="ah__cards">
+              @for (space of group.spaces; track space.publicId) {
+                @let b = badge(space);
+                <li class="ah__card" [class.ah__card--inactive]="space.estado === 'INACTIVE'">
+                  <a class="ah__card-main" [routerLink]="link(space)">
+                    <span class="ah__card-icon" aria-hidden="true">
+                      <i class="ti" [class]="'ti-' + typeIcon(space.tipo.nombre, space.tipo.categoria)"></i>
+                    </span>
+                    <span class="ah__card-text">
+                      <span class="cell-name">{{ space.nombre }}</span>
+                      <span class="cell-sub">
+                        {{ space.tipo.nombre }} · {{ space.elementos }}
+                        {{ space.elementos === 1 ? 'elemento' : 'elementos' }}
+                      </span>
+                    </span>
+                    <span class="bdg" [class]="b.tone">{{ b.label }}</span>
+                  </a>
+                  <span class="ah__card-actions">
+                    @if (space.estado === 'ACTIVE') {
+                      <button
+                        class="ah__icon-btn"
+                        type="button"
+                        [attr.aria-label]="'Mover ' + space.nombre + ' a otra área'"
+                        (click)="openMove(space)"
+                      >
+                        <i class="ti ti-folder-share" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        class="ah__icon-btn"
+                        type="button"
+                        [attr.aria-label]="'Desactivar ' + space.nombre"
+                        (click)="openDeactivate(space)"
+                      >
+                        <i class="ti ti-archive" aria-hidden="true"></i>
+                      </button>
+                    } @else {
+                      <button
+                        class="ah__icon-btn"
+                        type="button"
+                        [attr.aria-label]="'Reactivar ' + space.nombre"
+                        [disabled]="busy()"
+                        (click)="setStatus(space, 'ACTIVE')"
+                      >
+                        <i class="ti ti-archive-off" aria-hidden="true"></i>
+                      </button>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  }
+</div>
+
+@if (areaDialog(); as target) {
+  <app-area-dialog
+    [current]="target === 'nueva' ? null : target.nombre"
+    [busy]="busy()"
+    [error]="dialogError()"
+    (saved)="saveArea($event)"
+    (closed)="areaDialog.set(null)"
+  />
+}
+
+@if (areaToDelete(); as area) {
+  <app-confirm-dialog
+    [title]="'Eliminar el área «' + area.nombre + '»'"
+    message="El área está vacía. Esta acción no se puede deshacer."
+    confirmLabel="Eliminar área"
+    [busy]="busy()"
+    (confirmed)="deleteArea()"
+    (cancelled)="areaToDelete.set(null)"
+  />
+}
+
+@if (spaceToMove(); as space) {
+  <app-move-space-dialog
+    [spaceName]="space.nombre"
+    [areas]="areas()"
+    [currentAreaId]="space.area?.publicId ?? null"
+    [busy]="busy()"
+    [error]="dialogError()"
+    (moved)="move($event)"
+    (closed)="spaceToMove.set(null)"
+  />
+}
+
+@if (spaceToDeactivate(); as space) {
+  <app-confirm-dialog
+    [title]="'Desactivar «' + space.nombre + '»'"
+    message="Dejará de aparecer al crear planes y no se podrá editar. Sus evaluaciones y los planes que ya lo incluyen se conservan. Puedes reactivarlo después."
+    tone="warning"
+    confirmLabel="Desactivar"
+    [busy]="busy()"
+    (confirmed)="setStatus(space, 'INACTIVE')"
+    (cancelled)="spaceToDeactivate.set(null)"
+  />
+}

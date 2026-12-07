@@ -1,0 +1,154 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+import {
+  AccessibilityCriterionItem,
+  AccessibilitySite,
+  CatalogTypeItem,
+  CreateSpaceRequest,
+  RecordStatus,
+  SiteAreaItem,
+  SpaceDetail,
+  SpaceElementRequest,
+  SpaceSummary,
+} from '../../core/models/accessibility';
+import { ApiResponse } from '../../core/models/api-response';
+
+/** Estructura fisica del Modulo 2: sedes, areas, espacios y elementos (S1, Hito 5). */
+@Injectable({
+  providedIn: 'root',
+})
+export class AccessibilityApiService {
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl = `${environment.base}/api/companies`;
+  private readonly catalogUrl = `${environment.base}/api/catalogs`;
+
+  sites(companyPublicId: string): Observable<AccessibilitySite[]> {
+    return this.get<AccessibilitySite[]>(`${this.base(companyPublicId)}/sites`);
+  }
+
+  // --- areas -----------------------------------------------------------------
+
+  areas(companyPublicId: string, sitePublicId: string): Observable<SiteAreaItem[]> {
+    return this.get<SiteAreaItem[]>(`${this.siteUrl(companyPublicId, sitePublicId)}/areas`);
+  }
+
+  createArea(companyPublicId: string, sitePublicId: string, nombre: string): Observable<SiteAreaItem> {
+    return this.http
+      .post<ApiResponse<SiteAreaItem>>(`${this.siteUrl(companyPublicId, sitePublicId)}/areas`, { nombre })
+      .pipe(map((response) => response.data));
+  }
+
+  renameArea(companyPublicId: string, sitePublicId: string, areaPublicId: string, nombre: string): Observable<SiteAreaItem> {
+    return this.http
+      .patch<ApiResponse<SiteAreaItem>>(this.areaUrl(companyPublicId, sitePublicId, areaPublicId), { nombre })
+      .pipe(map((response) => response.data));
+  }
+
+  deleteArea(companyPublicId: string, sitePublicId: string, areaPublicId: string): Observable<void> {
+    return this.http
+      .delete<ApiResponse<void>>(this.areaUrl(companyPublicId, sitePublicId, areaPublicId))
+      .pipe(map(() => undefined));
+  }
+
+  // --- espacios --------------------------------------------------------------
+
+  spaces(companyPublicId: string, sitePublicId: string, includeInactive: boolean): Observable<SpaceSummary[]> {
+    const params = new HttpParams().set('incluirInactivos', includeInactive);
+    return this.http
+      .get<ApiResponse<SpaceSummary[]>>(`${this.siteUrl(companyPublicId, sitePublicId)}/spaces`, { params })
+      .pipe(map((response) => response.data));
+  }
+
+  space(companyPublicId: string, sitePublicId: string, spacePublicId: string): Observable<SpaceDetail> {
+    return this.get<SpaceDetail>(this.spaceUrl(companyPublicId, sitePublicId, spacePublicId));
+  }
+
+  createSpace(companyPublicId: string, sitePublicId: string, payload: CreateSpaceRequest): Observable<SpaceDetail> {
+    return this.http
+      .post<ApiResponse<SpaceDetail>>(`${this.siteUrl(companyPublicId, sitePublicId)}/spaces`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  renameSpace(companyPublicId: string, sitePublicId: string, spacePublicId: string, nombre: string): Observable<SpaceDetail> {
+    return this.http
+      .patch<ApiResponse<SpaceDetail>>(this.spaceUrl(companyPublicId, sitePublicId, spacePublicId), { nombre })
+      .pipe(map((response) => response.data));
+  }
+
+  moveSpace(
+    companyPublicId: string,
+    sitePublicId: string,
+    spacePublicId: string,
+    areaPublicId: string | null,
+  ): Observable<SpaceDetail> {
+    return this.http
+      .put<ApiResponse<SpaceDetail>>(`${this.spaceUrl(companyPublicId, sitePublicId, spacePublicId)}/area`, {
+        areaPublicId,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  changeSpaceStatus(
+    companyPublicId: string,
+    sitePublicId: string,
+    spacePublicId: string,
+    estado: RecordStatus,
+  ): Observable<SpaceDetail> {
+    return this.http
+      .patch<ApiResponse<SpaceDetail>>(`${this.spaceUrl(companyPublicId, sitePublicId, spacePublicId)}/status`, {
+        estado,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  replaceElements(
+    companyPublicId: string,
+    sitePublicId: string,
+    spacePublicId: string,
+    elementos: SpaceElementRequest[],
+  ): Observable<SpaceDetail> {
+    return this.http
+      .put<ApiResponse<SpaceDetail>>(`${this.spaceUrl(companyPublicId, sitePublicId, spacePublicId)}/elements`, {
+        elementos,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  // --- catalogos -------------------------------------------------------------
+
+  spaceTypes(): Observable<CatalogTypeItem[]> {
+    return this.get<CatalogTypeItem[]>(`${this.catalogUrl}/space-types`);
+  }
+
+  elementTypes(): Observable<CatalogTypeItem[]> {
+    return this.get<CatalogTypeItem[]>(`${this.catalogUrl}/element-types`);
+  }
+
+  criteria(): Observable<AccessibilityCriterionItem[]> {
+    return this.get<AccessibilityCriterionItem[]>(`${this.catalogUrl}/accessibility-criteria`);
+  }
+
+  private get<T>(url: string): Observable<T> {
+    return this.http.get<ApiResponse<T>>(url).pipe(map((response) => response.data));
+  }
+
+  private base(companyPublicId: string): string {
+    return `${this.apiUrl}/${encodeURIComponent(companyPublicId)}/accessibility`;
+  }
+
+  private siteUrl(companyPublicId: string, sitePublicId: string): string {
+    return `${this.base(companyPublicId)}/sites/${encodeURIComponent(sitePublicId)}`;
+  }
+
+  private areaUrl(companyPublicId: string, sitePublicId: string, areaPublicId: string): string {
+    return `${this.siteUrl(companyPublicId, sitePublicId)}/areas/${encodeURIComponent(areaPublicId)}`;
+  }
+
+  private spaceUrl(companyPublicId: string, sitePublicId: string, spacePublicId: string): string {
+    return `${this.siteUrl(companyPublicId, sitePublicId)}/spaces/${encodeURIComponent(spacePublicId)}`;
+  }
+}

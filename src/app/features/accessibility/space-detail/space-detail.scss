@@ -1,0 +1,92 @@
+.sd__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ts-text-2);
+  text-decoration: none;
+}
+
+.sd__title-block {
+  min-width: 0;
+}
+
+.sd__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sd__rename {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.sd__rename .fi {
+  flex: 1;
+  min-width: 200px;
+}
+
+.sd__icon-btn {
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ts-text-3);
+  cursor: pointer;
+}
+
+.sd__icon-btn:hover {
+  color: var(--ts-green-dark);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.sd__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 14px;
+}
+
+.sd__grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.sd__section {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.sd__elements {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sd__element {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+}
+
+.sd__element > .ti {
+  font-size: 18px;
+  color: var(--ts-text-2);
+}
+
+.sd__element-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
