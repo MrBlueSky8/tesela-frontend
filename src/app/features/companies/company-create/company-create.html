@@ -237,6 +237,37 @@
         }
       </div>
     </div>
+
+    <div class="frow">
+      <div class="fg">
+        <label class="fl" for="aiMonthlyLimitUsd">
+          Límite mensual de IA (USD) <span class="opt">(opcional)</span>
+        </label>
+        <input
+          class="fi"
+          id="aiMonthlyLimitUsd"
+          type="number"
+          min="0"
+          [max]="numberLimits.aiMonthlyLimitUsd"
+          step="0.01"
+          inputmode="decimal"
+          formControlName="aiMonthlyLimitUsd"
+          [class.invalid]="fieldError('aiMonthlyLimitUsd')"
+          [attr.aria-invalid]="!!fieldError('aiMonthlyLimitUsd')"
+          [attr.aria-describedby]="
+            fieldError('aiMonthlyLimitUsd') ? 'aiMonthlyLimitUsd-error' : 'aiMonthlyLimitUsd-hint'
+          "
+        />
+        @if (fieldError('aiMonthlyLimitUsd'); as message) {
+          <span class="fi-err" id="aiMonthlyLimitUsd-error">{{ message }}</span>
+        } @else {
+          <span class="fi-hint" id="aiMonthlyLimitUsd-hint"
+            >Gasto en asistencia de IA por mes calendario. Si lo dejas vacío se aplica el límite por
+            defecto; 0 deja a la empresa sin IA.</span
+          >
+        }
+      </div>
+    </div>
   </div>
 
   <div class="company-create__actions">

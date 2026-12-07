@@ -1,0 +1,121 @@
+<section class="fc aiq" aria-labelledby="aiq-heading">
+  <div class="fc-hdr aiq__hdr" id="aiq-heading">
+    <i class="ti ti-gauge" aria-hidden="true"></i>
+    Asistencia de IA este mes
+  </div>
+
+  @if (loadError(); as error) {
+    <p class="alert alert-error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </p>
+  } @else if (quota(); as q) {
+    <div class="aiq__usage">
+      <div class="aiq__figures">
+        <span class="aiq__percent aiq__percent--{{ tone() }}">{{ q.porcentajeUsado }} %</span>
+        <span class="cell-sub">usado · se renueva el {{ renewal() }}</span>
+      </div>
+      <div
+        class="aiq__bar"
+        role="progressbar"
+        aria-label="Uso de la asistencia de IA este mes"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="q.porcentajeUsado"
+      >
+        <div class="aiq__fill aiq__fill--{{ tone() }}" [style.width.%]="q.porcentajeUsado"></div>
+      </div>
+    </div>
+
+    @if (q.agotado) {
+      <p class="alert alert-amber aiq__alert" role="status">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+        <span>
+          @if (editable() && q.limiteUsd === 0) {
+            Esta empresa no tiene asistencia de IA: su límite es USD 0.
+          } @else {
+            Se alcanzó el límite de este mes. Los botones de IA quedan deshabilitados hasta el
+            {{ renewal() }}; todo lo demás funciona igual.
+          }
+        </span>
+      </p>
+    }
+
+    @if (editable()) {
+      <dl class="aiq__amounts">
+        <div>
+          <dt class="det-lbl">Gastado</dt>
+          <dd class="det-val">{{ usd(q.gastadoUsd) }}</dd>
+        </div>
+        <div>
+          <dt class="det-lbl">Límite</dt>
+          <dd class="det-val">
+            {{ usd(q.limiteUsd) }}
+            <span class="aiq__badge">{{ q.personalizado ? 'Personalizado' : 'Por defecto' }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt class="det-lbl">Disponible</dt>
+          <dd class="det-val">{{ usd(q.disponibleUsd) }}</dd>
+        </div>
+      </dl>
+
+      @if (q.advertencia; as warning) {
+        <p class="alert alert-amber aiq__alert" role="status">
+          <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+          <span>{{ warning }}</span>
+        </p>
+      }
+
+      <div class="fg">
+        <label class="fl" for="aiq-limit">Límite mensual de IA (USD)</label>
+        <div class="aiq__field">
+          <input
+            class="fi"
+            id="aiq-limit"
+            type="number"
+            min="0"
+            [max]="max"
+            step="0.01"
+            inputmode="decimal"
+            [placeholder]="'Por defecto: ' + usd(q.limitePorDefectoUsd)"
+            [formControl]="control"
+            [class.invalid]="message()"
+            [attr.aria-invalid]="!!message()"
+            [attr.aria-describedby]="message() ? 'aiq-limit-error' : 'aiq-limit-hint'"
+          />
+          <button
+            class="btn btn-outline btn-sm"
+            type="button"
+            [disabled]="isSaving() || !changed()"
+            (click)="onApply()"
+          >
+            @if (isSaving()) {
+              <span class="ts-spinner" aria-hidden="true"></span>
+            }
+            Aplicar
+          </button>
+          @if (q.personalizado) {
+            <button class="btn btn-ghost btn-sm" type="button" [disabled]="isSaving()" (click)="onUseDefault()">
+              Usar el límite por defecto
+            </button>
+          }
+        </div>
+        @if (message(); as error) {
+          <span class="fi-err" id="aiq-limit-error">{{ error }}</span>
+        } @else {
+          <span class="fi-hint" id="aiq-limit-hint">
+            Gasto estimado en IA por mes calendario. Por defecto: {{ usd(q.limitePorDefectoUsd) }}.
+            0 deja a la empresa sin IA. La empresa ve solo el porcentaje.
+          </span>
+        }
+      </div>
+    } @else {
+      <p class="fi-hint aiq__note">
+        Fundades define cuánta asistencia de IA puede usar tu empresa cada mes.
+      </p>
+    }
+  } @else {
+    <p class="cell-sub">Cargando…</p>
+  }
+</section>

@@ -52,6 +52,27 @@ export interface CreateCompanyRequest {
   urlWeb: string;
   /** Opcional: si no llega, el backend aplica el limite por defecto. */
   adminLimit?: number;
+  /** Opcional, en USD: si no llega, la empresa hereda el limite mensual de IA por defecto. */
+  aiMonthlyLimitUsd?: number;
+}
+
+/**
+ * Espejo de shared/ai/dto/AiQuotaResponse: uso del limite mensual de IA. La
+ * empresa recibe solo el porcentaje; los montos llegan nulos salvo para Fundades.
+ */
+export interface AiQuotaResponse {
+  /** AAAA-MM, mes calendario de Lima. */
+  periodo: string;
+  /** Fecha ISO del primer dia del mes siguiente. */
+  renuevaEl: string;
+  porcentajeUsado: number;
+  agotado: boolean;
+  limiteUsd: number | null;
+  gastadoUsd: number | null;
+  disponibleUsd: number | null;
+  personalizado: boolean | null;
+  limitePorDefectoUsd: number | null;
+  advertencia: string | null;
 }
 
 /**

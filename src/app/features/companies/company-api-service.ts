@@ -5,6 +5,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/models/api-response';
 import {
+  AiQuotaResponse,
   CompanyMyAccessResponse,
   CompanyResponse,
   CompanyStatus,
@@ -73,6 +74,22 @@ export class CompanyApiService {
     return this.http
       .patch<ApiResponse<CompanyResponse>>(`${this.companyUrl(companyPublicId)}/admin-limit`, {
         adminLimit,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  /** Uso del límite mensual de IA. La empresa recibe solo el porcentaje. */
+  aiQuota(companyPublicId: string): Observable<AiQuotaResponse> {
+    return this.http
+      .get<ApiResponse<AiQuotaResponse>>(`${this.companyUrl(companyPublicId)}/ai-quota`)
+      .pipe(map((response) => response.data));
+  }
+
+  /** Solo ADMIN_PLATAFORMA. `null` vuelve al límite por defecto; 0 deja a la empresa sin IA. */
+  updateAiLimit(companyPublicId: string, aiMonthlyLimitUsd: number | null): Observable<AiQuotaResponse> {
+    return this.http
+      .patch<ApiResponse<AiQuotaResponse>>(`${this.companyUrl(companyPublicId)}/ai-limit`, {
+        aiMonthlyLimitUsd,
       })
       .pipe(map((response) => response.data));
   }

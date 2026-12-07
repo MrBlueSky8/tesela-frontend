@@ -23,6 +23,7 @@ import { TokenService } from '../../../core/services/token-service';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { CompanyApiService } from '../company-api-service';
 import { CompanyAiContext } from '../company-ai-context/company-ai-context';
+import { CompanyAiQuota } from '../company-ai-quota/company-ai-quota';
 import { COMPANY_FIELD_LIMITS, COMPANY_NUMBER_LIMITS, CompanyLimitedField } from '../company-field-limits';
 import { integerValidator } from '../../../core/helpers/number-validators';
 
@@ -53,7 +54,7 @@ type PendingConfirm = 'remove-logo' | 'toggle-status';
  */
 @Component({
   selector: 'app-company-profile',
-  imports: [ReactiveFormsModule, ConfirmDialog, CompanyAiContext],
+  imports: [ReactiveFormsModule, ConfirmDialog, CompanyAiContext, CompanyAiQuota],
   templateUrl: './company-profile.html',
   styleUrl: './company-profile.scss',
 })

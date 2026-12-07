@@ -203,6 +203,8 @@
           [hidden]="sugerenciaOculta()"
           [applicableLevels]="nivelesAplicables()"
           [focusToken]="sugerenciaFoco()"
+          [quotaNotice]="avisoCuotaIa()"
+          [quotaExhausted]="cuotaIaAgotada()"
           (suggest)="onSugerir()"
           (applyLevels)="aplicarNivelesVacios()"
           (hide)="ocultarPropuesta()"

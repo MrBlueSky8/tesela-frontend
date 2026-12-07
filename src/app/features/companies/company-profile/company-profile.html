@@ -332,6 +332,9 @@
       (updated)="onAiContextUpdated($event)"
     />
 
+    <!-- ================= Límite mensual de IA (lo define Fundades) ================= -->
+    <app-company-ai-quota [companyPublicId]="current.publicId" [editable]="isPlatformAdmin()" />
+
     <!-- ================= Plataforma ================= -->
     @if (isPlatformAdmin()) {
       <section class="fc profile__platform" aria-labelledby="platform-heading">
