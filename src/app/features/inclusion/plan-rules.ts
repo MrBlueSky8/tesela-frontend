@@ -3,7 +3,9 @@ import {
   BarrierStatus,
   DiscardReason,
   Habilitacion,
+  PlanBarrier,
   PlanMode,
+  PlanSpace,
   PlanStatus,
   SpaceSituation,
 } from '../../core/models/adjustment-plan';
@@ -343,4 +345,73 @@ export function habilitacionHint(habilitacion: Habilitacion, abiertas: number): 
 
 function joinEs(items: string[]): string {
   return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+}
+
+// --- informe imprimible (S5) ---------------------------------------------------------
+
+export interface ReportSpaceGroup {
+  space: PlanSpace;
+  /** El espacio ya no esta en el plan: sus barreras se conservan como historia. */
+  retirado: boolean;
+  barreras: PlanBarrier[];
+}
+
+const STATUS_ORDER: Record<BarrierStatus, number> = { PENDIENTE: 0, EN_PROCESO: 1, IMPLEMENTADO: 2, DESCARTADO: 3 };
+
+/** Orden del informe: urgencia alta, prioridad alta, estado (pendientes primero) y criterio. */
+export function compareForReport(a: PlanBarrier, b: PlanBarrier): number {
+  return (
+    Number(b.urgencia === 'ALTA') - Number(a.urgencia === 'ALTA') ||
+    Number(b.prioridad === 'ALTA') - Number(a.prioridad === 'ALTA') ||
+    STATUS_ORDER[a.estado] - STATUS_ORDER[b.estado] ||
+    a.criterioOrden - b.criterioOrden
+  );
+}
+
+/**
+ * Barreras del informe agrupadas por espacio. Sin las descartadas, salvo que
+ * se pidan; los espacios retirados solo aparecen si les queda alguna barrera.
+ */
+export function reportGroups(
+  plan: { espacios: PlanSpace[]; barreras: PlanBarrier[] },
+  includeDiscarded: boolean,
+): ReportSpaceGroup[] {
+  const visibles = plan.barreras.filter((b) => includeDiscarded || b.estado !== 'DESCARTADO');
+  const groups: ReportSpaceGroup[] = plan.espacios.map((space) => ({
+    space,
+    retirado: false,
+    barreras: visibles.filter((b) => b.espacioPublicId === space.publicId).sort(compareForReport),
+  }));
+  const linked = new Set(plan.espacios.map((s) => s.publicId));
+  const retiradas = visibles.filter((b) => !linked.has(b.espacioPublicId));
+  if (retiradas.length > 0) {
+    groups.push({
+      space: { publicId: '__retirados', nombre: 'Espacios retirados del plan', tipo: '', evaluado: true },
+      retirado: true,
+      barreras: retiradas.sort(compareForReport),
+    });
+  }
+  return groups;
+}
+
+/** «3 barreras descartadas: 2 resueltas en una nueva evaluación y 1 por el equipo»; null si no hay. */
+export function discardedSummary(barreras: PlanBarrier[]): string | null {
+  const descartadas = barreras.filter((b) => b.estado === 'DESCARTADO');
+  if (descartadas.length === 0) {
+    return null;
+  }
+  const motivos: Record<DiscardReason, string> = {
+    BARRERA_RESUELTA: 'resueltas en una nueva evaluación',
+    REEVALUADA: 'reemplazadas por una nueva evaluación',
+    ESPACIO_RETIRADO: 'por espacio retirado',
+    MANUAL: 'por el equipo',
+  };
+  const conteo = new Map<DiscardReason, number>();
+  for (const b of descartadas) {
+    const motivo = b.motivoDescarte ?? 'MANUAL';
+    conteo.set(motivo, (conteo.get(motivo) ?? 0) + 1);
+  }
+  const partes = [...conteo.entries()].map(([motivo, n]) => `${n} ${motivos[motivo]}`);
+  const total = descartadas.length;
+  return `${total} ${total === 1 ? 'barrera descartada' : 'barreras descartadas'}: ${joinEs(partes)}.`;
 }

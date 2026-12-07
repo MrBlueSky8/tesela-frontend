@@ -1,5 +1,8 @@
+import { PlanBarrier } from '../../core/models/adjustment-plan';
 import {
   barrierDraftError,
+  compareForReport,
+  discardedSummary,
   BarrierDraft,
   emptyWizard,
   formatCumplimiento,
@@ -7,6 +10,7 @@ import {
   isOverdue,
   isSystemDiscarded,
   personVerdict,
+  reportGroups,
   rulesNote,
   stepError,
   suggestedDeadline,
@@ -147,5 +151,59 @@ describe('viabilidad', () => {
     expect(habilitacionHint('HOY', 2)).not.toBeNull();
     expect(habilitacionHint('HOY', 0)).toBeNull();
     expect(habilitacionHint('NO', 3)).toBeNull();
+  });
+});
+
+describe('informe imprimible', () => {
+  const barrera = (cambios: Partial<PlanBarrier>): PlanBarrier =>
+    ({
+      publicId: 'b',
+      espacioPublicId: 'esp_1',
+      urgencia: 'MEDIA',
+      prioridad: 'NORMAL',
+      estado: 'PENDIENTE',
+      criterioOrden: 1,
+      motivoDescarte: null,
+      ...cambios,
+    }) as PlanBarrier;
+  const espacio = { publicId: 'esp_1', nombre: 'Ingreso', tipo: 'Almacén', evaluado: true };
+
+  it('ordena por urgencia, prioridad, estado y criterio', () => {
+    const lista = [
+      barrera({ publicId: 'media', criterioOrden: 1 }),
+      barrera({ publicId: 'alta-implementada', urgencia: 'ALTA', prioridad: 'ALTA', estado: 'IMPLEMENTADO' }),
+      barrera({ publicId: 'alta-pendiente', urgencia: 'ALTA', prioridad: 'ALTA' }),
+    ];
+    expect([...lista].sort(compareForReport).map((b) => b.publicId)).toEqual([
+      'alta-pendiente',
+      'alta-implementada',
+      'media',
+    ]);
+  });
+
+  it('deja fuera las descartadas salvo que se pidan y agrupa las de espacios retirados', () => {
+    const plan = {
+      espacios: [espacio],
+      barreras: [
+        barrera({ publicId: 'a' }),
+        barrera({ publicId: 'd', estado: 'DESCARTADO', motivoDescarte: 'BARRERA_RESUELTA' }),
+        barrera({ publicId: 'r', espacioPublicId: 'esp_2' }),
+      ],
+    };
+    const sin = reportGroups(plan, false);
+    expect(sin.map((g) => g.barreras.length)).toEqual([1, 1]);
+    expect(sin[1].retirado).toBe(true);
+    expect(reportGroups(plan, true)[0].barreras.length).toBe(2);
+  });
+
+  it('resume las descartadas por motivo', () => {
+    expect(discardedSummary([barrera({})])).toBeNull();
+    expect(
+      discardedSummary([
+        barrera({ estado: 'DESCARTADO', motivoDescarte: 'BARRERA_RESUELTA' }),
+        barrera({ estado: 'DESCARTADO', motivoDescarte: 'BARRERA_RESUELTA' }),
+        barrera({ estado: 'DESCARTADO', motivoDescarte: 'MANUAL' }),
+      ]),
+    ).toBe('3 barreras descartadas: 2 resueltas en una nueva evaluación y 1 por el equipo.');
   });
 });

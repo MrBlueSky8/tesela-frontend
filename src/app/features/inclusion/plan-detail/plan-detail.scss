@@ -169,3 +169,9 @@
   outline: 2px solid var(--ts-green);
   outline-offset: -2px;
 }
+
+.pd__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

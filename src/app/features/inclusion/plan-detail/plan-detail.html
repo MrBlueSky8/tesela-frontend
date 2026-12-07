@@ -39,10 +39,16 @@
       }
       <div class="ph-s">{{ modeLabels[current.modo] }} · {{ current.sede.nombre }}</div>
     </div>
-    <a class="btn btn-outline btn-sm" [routerLink]="listPath(current)">
-      <i class="ti ti-arrow-left" aria-hidden="true"></i>
-      Volver a los planes
-    </a>
+    <div class="pd__head-actions">
+      <a class="btn btn-outline btn-sm" [routerLink]="listPath(current)">
+        <i class="ti ti-arrow-left" aria-hidden="true"></i>
+        Volver a los planes
+      </a>
+      <a class="btn btn-primary btn-sm" routerLink="informe">
+        <i class="ti ti-file-export" aria-hidden="true"></i>
+        Exportar
+      </a>
+    </div>
   </div>
 
   @if (actions().length > 0) {

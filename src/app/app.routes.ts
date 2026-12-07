@@ -371,6 +371,13 @@ export const routes: Routes = [
                 data: { breadcrumb: 'Nuevo plan' },
               },
               {
+                // Informe imprimible (S5): la ruta mas especifica va primero.
+                path: 'planes/:planPublicId/informe',
+                loadComponent: () =>
+                  import('./features/inclusion/plan-report/plan-report').then((m) => m.PlanReport),
+                data: { breadcrumb: 'Informe' },
+              },
+              {
                 path: 'planes/:planPublicId',
                 loadComponent: () =>
                   import('./features/inclusion/plan-detail/plan-detail').then((m) => m.PlanDetailPage),
