@@ -10,12 +10,33 @@
     <button class="btn btn-outline btn-sm pd__retry" type="button" (click)="load()">Reintentar</button>
   </div>
 } @else if (plan(); as current) {
-  <div class="ph-row">
-    <div>
-      <div class="ph-t">
-        {{ current.nombre }}
-        <span class="bdg" [class]="statusBadges[current.estado]">{{ statusLabels[current.estado] }}</span>
-      </div>
+  <div class="ph-row pd__head">
+    <div class="pd__title-block">
+      @if (editingName()) {
+        <form class="pd__rename" (submit)="$event.preventDefault(); saveName()">
+          <input
+            class="fi"
+            id="pd-nombre"
+            aria-label="Nombre del plan"
+            type="text"
+            [attr.maxlength]="nameMax"
+            [value]="nameDraft()"
+            (input)="onNameInput($event)"
+          />
+          <button class="btn btn-teal btn-sm" type="submit" [disabled]="busy() || !nameDraft().trim()">Guardar</button>
+          <button class="btn btn-outline btn-sm" type="button" (click)="editingName.set(false)">Cancelar</button>
+        </form>
+      } @else {
+        <div class="ph-t">
+          {{ current.nombre }}
+          <span class="bdg" [class]="statusBadges[current.estado]">{{ statusLabels[current.estado] }}</span>
+          @if (current.editable) {
+            <button class="pd__icon-btn" type="button" aria-label="Cambiar el nombre del plan" (click)="startRename()">
+              <i class="ti ti-pencil" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      }
       <div class="ph-s">{{ modeLabels[current.modo] }} · {{ current.sede.nombre }}</div>
     </div>
     <a class="btn btn-outline btn-sm" [routerLink]="listPath(current)">
@@ -23,6 +44,37 @@
       Volver a los planes
     </a>
   </div>
+
+  @if (actions().length > 0) {
+    <div class="pd__actions" role="group" aria-label="Estado del plan">
+      @for (action of actions(); track action.target) {
+        <button
+          type="button"
+          class="btn btn-sm"
+          [class.btn-ghost-red]="action.danger"
+          [class.btn-outline]="!action.danger"
+          [disabled]="busy()"
+          (click)="requestTransition(action)"
+        >
+          <i class="ti ti-{{ action.icon }}" aria-hidden="true"></i>
+          {{ action.label }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (!current.editable) {
+    <p class="alert alert-amber pd__alert" role="status">
+      <i class="ti ti-lock" aria-hidden="true"></i>
+      <span>
+        @if (current.estado === 'COMPLETADO') {
+          El plan está completado y en solo lectura. Reábrelo para seguir editándolo.
+        } @else {
+          El plan está archivado y se conserva solo como consulta.
+        }
+      </span>
+    </p>
+  }
 
   <div class="stat-row">
     <div class="stat-card">
@@ -34,8 +86,8 @@
       <div class="stat-lbl">Barreras abiertas</div>
     </div>
     <div class="stat-card">
-      <div class="stat-val">{{ current.indicadores.total }}</div>
-      <div class="stat-lbl">Barreras en total</div>
+      <div class="stat-val" [class.pd__danger]="overdueCount() > 0">{{ overdueCount() }}</div>
+      <div class="stat-lbl">Vencidas</div>
     </div>
     <div class="stat-card">
       <div class="stat-val pd__hab">
@@ -77,34 +129,75 @@
         <div class="det-val">{{ current.evaluador.nombre }}</div>
       </div>
       <div>
+        <div class="det-lbl">Barreras en total</div>
+        <div class="det-val">{{ current.indicadores.total }}</div>
+      </div>
+      <div>
         <div class="det-lbl">Creado</div>
         <div class="det-val">{{ current.fechaCreacion | date: 'dd/MM/yyyy' }}</div>
       </div>
     </div>
   </section>
 
+  <div class="pd__toolbar">
+    <div class="pd__filter" role="group" aria-label="Barreras visibles">
+      <button type="button" class="btn btn-sm" [class.btn-teal]="!openOnly()" [class.btn-outline]="openOnly()" (click)="openOnly.set(false)">
+        Todas
+      </button>
+      <button type="button" class="btn btn-sm" [class.btn-teal]="openOnly()" [class.btn-outline]="!openOnly()" (click)="openOnly.set(true)">
+        Solo abiertas
+      </button>
+    </div>
+    @if (current.editable) {
+      <button class="btn btn-teal btn-sm" type="button" (click)="addSpaceOpen.set(true)">
+        <i class="ti ti-plus" aria-hidden="true"></i>
+        Agregar espacio
+      </button>
+    }
+  </div>
+
   @if (groups().length === 0) {
     <div class="empty-state">
       <i class="ti ti-building" aria-hidden="true"></i>
       <p>El plan aún no tiene espacios.</p>
+      @if (current.editable) {
+        <button class="btn btn-teal" type="button" (click)="addSpaceOpen.set(true)">
+          <i class="ti ti-plus" aria-hidden="true"></i>
+          Agregar espacio
+        </button>
+      }
     </div>
   }
 
   @for (group of groups(); track group.space.publicId) {
     <section class="pd__space" [attr.aria-label]="group.space.nombre">
-      <h2 class="pd__space-title">
-        {{ group.space.nombre }}
-        @if (group.space.tipo) {
-          <span class="cell-sub">{{ group.space.tipo }}</span>
+      <div class="pd__space-head">
+        <h2 class="pd__space-title">
+          {{ group.space.nombre }}
+          @if (group.space.tipo) {
+            <span class="cell-sub">{{ group.space.tipo }}</span>
+          }
+          @if (!group.space.evaluado) {
+            <span class="bdg bdg-gray">Pendiente de evaluar</span>
+          }
+        </h2>
+        @if (current.editable && !group.retired) {
+          <button class="btn btn-ghost-red btn-sm" type="button" [disabled]="busy()" (click)="spaceToRemove.set(group.space)">
+            <i class="ti ti-minus" aria-hidden="true"></i>
+            Quitar
+          </button>
         }
-        @if (!group.space.evaluado) {
-          <span class="bdg bdg-gray">Pendiente de evaluar</span>
-        }
-      </h2>
+      </div>
 
       @if (group.barriers.length === 0) {
         <p class="cell-meta pd__none">
-          {{ group.space.evaluado ? 'Sin barreras para los perfiles del plan.' : 'Sus barreras entrarán al plan cuando se publique su evaluación.' }}
+          @if (openOnly()) {
+            Sin barreras abiertas en este espacio.
+          } @else if (group.space.evaluado) {
+            Sin barreras para los perfiles del plan.
+          } @else {
+            Sus barreras entrarán al plan cuando se publique su evaluación.
+          }
         </p>
       } @else {
         <div class="list-tbl">
@@ -114,43 +207,129 @@
             <span>Prioridad</span>
             <span>Estado</span>
             <span>Responsable</span>
+            <span></span>
           </div>
           <ul class="pd__list">
             @for (barrier of group.barriers; track barrier.publicId) {
-              <li class="list-row pd__grid" [class.pd__row--off]="barrier.estado === 'DESCARTADO'">
-                <span class="pd__identity">
-                  <span class="cell-name">{{ barrier.elemento }} · {{ barrier.barrera }}</span>
-                  <span class="cell-sub">
-                    Criterio {{ barrier.criterioOrden }} · {{ barrier.referenciaNormativa }}
-                    @if (barrier.correctibilidad) {
-                      · {{ correctibilityLabels[barrier.correctibilidad] ?? barrier.correctibilidad }}
+              <li class="pd__item">
+                <div class="list-row pd__grid" [class.pd__row--off]="barrier.estado === 'DESCARTADO'">
+                  <span class="pd__identity">
+                    <span class="cell-name">{{ barrier.elemento }} · {{ barrier.barrera }}</span>
+                    <span class="cell-sub">
+                      Criterio {{ barrier.criterioOrden }} · {{ barrier.referenciaNormativa }}
+                      @if (barrier.correctibilidad) {
+                        · {{ correctibilityLabels[barrier.correctibilidad] ?? barrier.correctibilidad }}
+                      }
+                    </span>
+                    <span class="cell-sub">Solución: {{ barrier.solucionRecomendada }}</span>
+                    @if (barrier.observaciones) {
+                      <span class="cell-sub pd__obs">«{{ barrier.observaciones }}»</span>
                     }
                   </span>
-                  <span class="cell-sub">Solución: {{ barrier.solucionRecomendada }}</span>
-                </span>
-                <span>
-                  <span class="bdg" [class]="barrier.urgencia === 'ALTA' ? 'bdg-red' : 'bdg-amber'">
-                    {{ barrier.urgencia === 'ALTA' ? 'Alta' : 'Media' }}
+                  <span>
+                    <span class="bdg" [class]="barrier.urgencia === 'ALTA' ? 'bdg-red' : 'bdg-amber'">
+                      {{ barrier.urgencia === 'ALTA' ? 'Alta' : 'Media' }}
+                    </span>
                   </span>
-                </span>
-                <span class="cell-meta">{{ barrier.prioridad ? priorityLabels[barrier.prioridad] : '—' }}</span>
-                <span class="pd__identity">
-                  <span class="bdg" [class]="barrierBadges[barrier.estado]">{{ barrierLabels[barrier.estado] }}</span>
-                  @if (barrier.motivoDescarte) {
-                    <span class="cell-sub">{{ discardLabels[barrier.motivoDescarte] }}</span>
+                  <span class="cell-meta">{{ barrier.prioridad ? priorityLabels[barrier.prioridad] : '—' }}</span>
+                  <span class="pd__identity">
+                    <span class="bdg" [class]="barrierBadges[barrier.estado]">{{ barrierLabels[barrier.estado] }}</span>
+                    @if (barrier.motivoDescarte) {
+                      <span class="cell-sub">{{ discardLabels[barrier.motivoDescarte] }}</span>
+                    }
+                    @if (barrier.estado === 'IMPLEMENTADO' && barrier.solucionParcial) {
+                      <span class="cell-sub">Solución parcial</span>
+                    }
+                  </span>
+                  <span class="pd__identity">
+                    <span class="cell-meta">{{ barrier.responsable?.nombre ?? 'Sin responsable' }}</span>
+                    @if (barrier.fechaLimite) {
+                      <span class="cell-sub" [class.pd__danger]="isOverdue(barrier)">
+                        Hasta {{ barrier.fechaLimite | date: 'dd/MM/yyyy' }}
+                        @if (isOverdue(barrier)) {
+                          · vencida
+                        }
+                      </span>
+                    }
+                  </span>
+                  <span>
+                    @if (current.editable && editingBarrier() !== barrier.publicId) {
+                      <button
+                        class="pd__icon-btn"
+                        type="button"
+                        [attr.aria-label]="'Editar la barrera ' + barrier.barrera"
+                        (click)="openEditor(barrier)"
+                      >
+                        <i class="ti ti-pencil" aria-hidden="true"></i>
+                      </button>
+                    }
+                  </span>
+                </div>
+
+                @if (editingBarrier() === barrier.publicId) {
+                  @if (barrierError(); as message) {
+                    <div class="alert alert-error pd__editor-alert" role="alert">
+                      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+                      <span>{{ message }}</span>
+                      @if (barrierConflict()) {
+                        <button class="btn btn-outline btn-sm pd__retry" type="button" (click)="reloadAfterConflict()">
+                          Recargar plan
+                        </button>
+                      }
+                    </div>
                   }
-                </span>
-                <span class="pd__identity">
-                  <span class="cell-meta">{{ barrier.responsable?.nombre ?? 'Sin responsable' }}</span>
-                  @if (barrier.fechaLimite) {
-                    <span class="cell-sub">Hasta {{ barrier.fechaLimite | date: 'dd/MM/yyyy' }}</span>
-                  }
-                </span>
+                  <app-barrier-editor
+                    [barrier]="barrier"
+                    [responsibles]="responsibles()"
+                    [diasAlta]="current.diasLimiteAlta"
+                    [diasMedia]="current.diasLimiteMedia"
+                    [saving]="savingBarrier()"
+                    (saved)="saveBarrier(barrier, $event)"
+                    (cancelled)="closeEditor()"
+                  />
+                }
               </li>
             }
           </ul>
         </div>
       }
     </section>
+  }
+
+  @if (addSpaceOpen()) {
+    <app-add-space-dialog
+      [companyPublicId]="company()?.publicId ?? ''"
+      [sitePublicId]="current.sede.publicId"
+      [profilePublicIds]="profileIds()"
+      [existing]="spaceIds()"
+      [busyId]="addingSpace()"
+      (added)="addSpace($event)"
+      (closed)="addSpaceOpen.set(false)"
+    />
+  }
+
+  @if (spaceToRemove(); as space) {
+    <app-confirm-dialog
+      [title]="'Quitar «' + space.nombre + '» del plan'"
+      [message]="removeMessage(space)"
+      tone="warning"
+      confirmLabel="Quitar espacio"
+      [busy]="busy()"
+      (confirmed)="removeSpace()"
+      (cancelled)="spaceToRemove.set(null)"
+    />
+  }
+
+  @if (pendingAction(); as action) {
+    <app-confirm-dialog
+      [title]="action.label + ' el plan'"
+      [message]="action.confirm ?? ''"
+      [tone]="action.danger ? 'danger' : 'info'"
+      [icon]="action.icon"
+      [confirmLabel]="action.label"
+      [busy]="busy()"
+      (confirmed)="applyTransition(action)"
+      (cancelled)="pendingAction.set(null)"
+    />
   }
 }

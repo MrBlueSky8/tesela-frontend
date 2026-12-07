@@ -14,12 +14,14 @@ import {
   PlanStatus,
   PlanSummary,
   PositionOption,
+  ResponsibleOption,
   SiteOption,
   SpaceOption,
+  UpdateBarrierRequest,
 } from '../../core/models/adjustment-plan';
 import { ApiResponse } from '../../core/models/api-response';
 
-/** Planes de ajustes del Modulo 3 y opciones del asistente. */
+/** Planes de ajustes del Modulo 3, su seguimiento y las opciones del asistente. */
 @Injectable({
   providedIn: 'root',
 })
@@ -43,7 +45,7 @@ export class InclusionApiService {
 
   get(companyPublicId: string, planPublicId: string): Observable<PlanDetail> {
     return this.http
-      .get<ApiResponse<PlanDetail>>(`${this.plansUrl(companyPublicId)}/${planPublicId}`)
+      .get<ApiResponse<PlanDetail>>(this.planUrl(companyPublicId, planPublicId))
       .pipe(map((response) => response.data));
   }
 
@@ -58,6 +60,53 @@ export class InclusionApiService {
       .post<ApiResponse<PlanDetail>>(`${this.plansUrl(companyPublicId)}/position`, payload)
       .pipe(map((response) => response.data));
   }
+
+  // --- seguimiento (S3): cada operacion devuelve el detalle actualizado ---------
+
+  updateBarrier(
+    companyPublicId: string,
+    planPublicId: string,
+    barrierPublicId: string,
+    payload: UpdateBarrierRequest,
+  ): Observable<PlanDetail> {
+    return this.http
+      .put<ApiResponse<PlanDetail>>(`${this.planUrl(companyPublicId, planPublicId)}/barriers/${barrierPublicId}`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  addSpace(companyPublicId: string, planPublicId: string, spacePublicId: string): Observable<PlanDetail> {
+    return this.http
+      .post<ApiResponse<PlanDetail>>(`${this.planUrl(companyPublicId, planPublicId)}/spaces`, {
+        espacioPublicId: spacePublicId,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  removeSpace(companyPublicId: string, planPublicId: string, spacePublicId: string): Observable<PlanDetail> {
+    return this.http
+      .delete<ApiResponse<PlanDetail>>(`${this.planUrl(companyPublicId, planPublicId)}/spaces/${spacePublicId}`)
+      .pipe(map((response) => response.data));
+  }
+
+  changeStatus(companyPublicId: string, planPublicId: string, estado: PlanStatus): Observable<PlanDetail> {
+    return this.http
+      .patch<ApiResponse<PlanDetail>>(`${this.planUrl(companyPublicId, planPublicId)}/status`, { estado })
+      .pipe(map((response) => response.data));
+  }
+
+  rename(companyPublicId: string, planPublicId: string, nombre: string): Observable<PlanDetail> {
+    return this.http
+      .patch<ApiResponse<PlanDetail>>(this.planUrl(companyPublicId, planPublicId), { nombre })
+      .pipe(map((response) => response.data));
+  }
+
+  responsibles(companyPublicId: string, planPublicId: string): Observable<ResponsibleOption[]> {
+    return this.http
+      .get<ApiResponse<ResponsibleOption[]>>(`${this.planUrl(companyPublicId, planPublicId)}/responsables`)
+      .pipe(map((response) => response.data));
+  }
+
+  // --- opciones del asistente ----------------------------------------------------
 
   applicants(companyPublicId: string): Observable<ApplicantOption[]> {
     return this.option<ApplicantOption[]>(companyPublicId, 'applicants');
@@ -95,6 +144,10 @@ export class InclusionApiService {
     return this.http
       .get<ApiResponse<T>>(`${this.plansUrl(companyPublicId)}/options/${path}`)
       .pipe(map((response) => response.data));
+  }
+
+  private planUrl(companyPublicId: string, planPublicId: string): string {
+    return `${this.plansUrl(companyPublicId)}/${planPublicId}`;
   }
 
   private plansUrl(companyPublicId: string): string {

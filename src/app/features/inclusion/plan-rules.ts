@@ -167,3 +167,112 @@ export function suggestedName(modo: PlanMode, persona?: string, puesto?: string,
   }
   return puesto && perfil ? `Ajustes para ${puesto} · ${perfil}` : '';
 }
+
+// --- seguimiento (S3) ------------------------------------------------------------
+
+export const OBSERVATIONS_MAX = 2000;
+
+/** Lo que se edita de una barrera. */
+export interface BarrierDraft {
+  estado: BarrierStatus;
+  prioridad: BarrierPriority;
+  responsable: string | null;
+  fechaLimite: string | null;
+  observaciones: string;
+  solucionParcial: boolean;
+}
+
+/** Descartada por el sistema (resuelta, reevaluada o espacio retirado): no se reabre a mano. */
+export function isSystemDiscarded(barrier: { estado: BarrierStatus; motivoDescarte: DiscardReason | null }): boolean {
+  return barrier.estado === 'DESCARTADO' && barrier.motivoDescarte !== null && barrier.motivoDescarte !== 'MANUAL';
+}
+
+/** Mismas reglas que el backend, para avisar antes de guardar; null si se puede guardar. */
+export function barrierDraftError(
+  draft: BarrierDraft,
+  barrier: { estado: BarrierStatus; motivoDescarte: DiscardReason | null },
+): string | null {
+  if (isSystemDiscarded(barrier) && draft.estado !== 'DESCARTADO') {
+    return 'El sistema descartó esta barrera y no se puede reabrir.';
+  }
+  if (draft.estado === 'DESCARTADO' && barrier.estado !== 'DESCARTADO' && !draft.observaciones.trim()) {
+    return 'Escribe en observaciones por qué se descarta.';
+  }
+  if (draft.solucionParcial && draft.estado !== 'IMPLEMENTADO') {
+    return 'Solo una barrera implementada puede tener solución parcial.';
+  }
+  if (draft.observaciones.length > OBSERVATIONS_MAX) {
+    return `Las observaciones admiten hasta ${OBSERVATIONS_MAX} caracteres.`;
+  }
+  return null;
+}
+
+/** Fecha limite sugerida (aaaa-mm-dd): hoy mas los dias de FUNDADES segun la urgencia. */
+export function suggestedDeadline(urgencia: string, diasAlta: number, diasMedia: number, today = new Date()): string {
+  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  date.setDate(date.getDate() + (urgencia === 'ALTA' ? diasAlta : diasMedia));
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${mm}-${dd}`;
+}
+
+/** Vencida: tiene fecha limite pasada y sigue abierta. */
+export function isOverdue(
+  barrier: { estado: BarrierStatus; fechaLimite: string | null },
+  today = new Date(),
+): boolean {
+  if (!barrier.fechaLimite || (barrier.estado !== 'PENDIENTE' && barrier.estado !== 'EN_PROCESO')) {
+    return false;
+  }
+  const hoy = suggestedDeadline('MEDIA', 0, 0, today);
+  return barrier.fechaLimite < hoy;
+}
+
+export interface TransitionAction {
+  target: PlanStatus;
+  label: string;
+  icon: string;
+  /** Texto de confirmacion; null si no hace falta confirmar. */
+  confirm: string | null;
+  danger: boolean;
+}
+
+/** Boton para pasar de un estado a otro, con su texto segun desde donde se parte. */
+export function transitionAction(current: PlanStatus, target: PlanStatus): TransitionAction {
+  switch (target) {
+    case 'ACTIVO':
+      if (current === 'PAUSADO') {
+        return { target, label: 'Reanudar', icon: 'player-play', confirm: null, danger: false };
+      }
+      if (current === 'COMPLETADO') {
+        return {
+          target,
+          label: 'Reabrir',
+          icon: 'lock-open',
+          confirm: 'El plan vuelve a estar activo y se actualiza con las evaluaciones vigentes de sus espacios.',
+          danger: false,
+        };
+      }
+      return { target, label: 'Activar', icon: 'player-play', confirm: null, danger: false };
+    case 'PAUSADO':
+      return { target, label: 'Pausar', icon: 'player-pause', confirm: null, danger: false };
+    case 'COMPLETADO':
+      return {
+        target,
+        label: 'Completar',
+        icon: 'circle-check',
+        confirm: 'El plan deja de recibir barreras de nuevas evaluaciones hasta que lo reabras.',
+        danger: false,
+      };
+    case 'ARCHIVADO':
+      return {
+        target,
+        label: 'Archivar',
+        icon: 'archive',
+        confirm: 'Un plan archivado ya no se puede editar ni reabrir. Se conserva como historia.',
+        danger: true,
+      };
+    default:
+      return { target, label: PLAN_STATUS_LABELS[target], icon: 'arrow-right', confirm: null, danger: false };
+  }
+}

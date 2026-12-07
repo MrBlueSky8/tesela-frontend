@@ -1,4 +1,16 @@
-import { emptyWizard, formatCumplimiento, stepError, suggestedName, WizardState } from './plan-rules';
+import {
+  barrierDraftError,
+  BarrierDraft,
+  emptyWizard,
+  formatCumplimiento,
+  isOverdue,
+  isSystemDiscarded,
+  stepError,
+  suggestedDeadline,
+  suggestedName,
+  transitionAction,
+  WizardState,
+} from './plan-rules';
 
 function wizard(cambios: Partial<WizardState> = {}): WizardState {
   return { ...emptyWizard(), ...cambios };
@@ -51,5 +63,64 @@ describe('formatCumplimiento', () => {
     expect(formatCumplimiento(null)).toBe('Sin barreras');
     expect(formatCumplimiento(0)).toBe('0 %');
     expect(formatCumplimiento(66.7)).toContain('66');
+  });
+});
+
+describe('barrierDraftError', () => {
+  const draft = (cambios: Partial<BarrierDraft> = {}): BarrierDraft => ({
+    estado: 'EN_PROCESO',
+    prioridad: 'ALTA',
+    responsable: null,
+    fechaLimite: null,
+    observaciones: '',
+    solucionParcial: false,
+    ...cambios,
+  });
+  const abierta = { estado: 'PENDIENTE' as const, motivoDescarte: null };
+
+  it('acepta un cambio valido', () => {
+    expect(barrierDraftError(draft(), abierta)).toBeNull();
+  });
+
+  it('pide observaciones al descartar', () => {
+    expect(barrierDraftError(draft({ estado: 'DESCARTADO' }), abierta)).toContain('observaciones');
+    expect(barrierDraftError(draft({ estado: 'DESCARTADO', observaciones: 'Ingreso lateral' }), abierta)).toBeNull();
+  });
+
+  it('solo admite solucion parcial si esta implementada', () => {
+    expect(barrierDraftError(draft({ solucionParcial: true }), abierta)).not.toBeNull();
+    expect(barrierDraftError(draft({ estado: 'IMPLEMENTADO', solucionParcial: true }), abierta)).toBeNull();
+  });
+
+  it('no reabre lo que descarto el sistema, pero si lo descartado a mano', () => {
+    const sistema = { estado: 'DESCARTADO' as const, motivoDescarte: 'REEVALUADA' as const };
+    const manual = { estado: 'DESCARTADO' as const, motivoDescarte: 'MANUAL' as const };
+    expect(isSystemDiscarded(sistema)).toBe(true);
+    expect(barrierDraftError(draft(), sistema)).not.toBeNull();
+    expect(barrierDraftError(draft(), manual)).toBeNull();
+  });
+});
+
+describe('suggestedDeadline e isOverdue', () => {
+  const hoy = new Date(2026, 11, 7);
+
+  it('suma los dias segun la urgencia', () => {
+    expect(suggestedDeadline('ALTA', 30, 90, hoy)).toBe('2027-01-06');
+    expect(suggestedDeadline('MEDIA', 30, 90, hoy)).toBe('2027-03-07');
+  });
+
+  it('marca vencidas solo las abiertas con fecha pasada', () => {
+    expect(isOverdue({ estado: 'PENDIENTE', fechaLimite: '2026-12-06' }, hoy)).toBe(true);
+    expect(isOverdue({ estado: 'PENDIENTE', fechaLimite: '2026-12-07' }, hoy)).toBe(false);
+    expect(isOverdue({ estado: 'IMPLEMENTADO', fechaLimite: '2026-01-01' }, hoy)).toBe(false);
+  });
+});
+
+describe('transitionAction', () => {
+  it('nombra la accion segun el estado de partida', () => {
+    expect(transitionAction('BORRADOR', 'ACTIVO').label).toBe('Activar');
+    expect(transitionAction('PAUSADO', 'ACTIVO').label).toBe('Reanudar');
+    expect(transitionAction('COMPLETADO', 'ACTIVO').confirm).not.toBeNull();
+    expect(transitionAction('ACTIVO', 'ARCHIVADO').danger).toBe(true);
   });
 });

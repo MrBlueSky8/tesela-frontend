@@ -1,0 +1,53 @@
+.be {
+  padding: 12px 14px;
+  border-top: 1px dashed var(--ts-border);
+  background: var(--ts-surface-2, rgba(0, 0, 0, 0.02));
+}
+
+.be__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0 12px;
+}
+
+.be__note {
+  margin-bottom: 10px;
+}
+
+.be__link {
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ts-green-dark);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.be__req {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ts-text-3);
+}
+
+.be__partial {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.be__error {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.be__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

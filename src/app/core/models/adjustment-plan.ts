@@ -69,6 +69,8 @@ export interface PlanBarrier {
   fechaImplementacion: string | null;
   solucionParcial: boolean;
   observaciones: string | null;
+  /** Se devuelve al guardar para detectar ediciones simultaneas. */
+  fechaActualizacion: string;
 }
 
 export interface PlanDetail {
@@ -86,6 +88,11 @@ export interface PlanDetail {
   barreras: PlanBarrier[];
   fechaCreacion: string;
   fechaActualizacion: string;
+  /** Se pueden editar barreras y espacios (borrador, activo o pausado). */
+  editable: boolean;
+  transicionesPermitidas: PlanStatus[];
+  diasLimiteAlta: number;
+  diasLimiteMedia: number;
 }
 
 export interface CreatePersonPlanRequest {
@@ -104,6 +111,24 @@ export interface CreatePositionPlanRequest {
   sedePublicId: string;
   sedeEvaluadorPublicId: string | null;
   espacioPublicIds: string[];
+}
+
+// --- seguimiento (S3) ----------------------------------------------------------
+
+export interface UpdateBarrierRequest {
+  estado: BarrierStatus;
+  prioridad: BarrierPriority;
+  responsablePublicId: string | null;
+  fechaLimite: string | null;
+  observaciones: string | null;
+  solucionParcial: boolean;
+  fechaActualizacion: string;
+}
+
+export interface ResponsibleOption {
+  publicId: string;
+  nombre: string;
+  email: string;
 }
 
 // --- opciones del asistente ---------------------------------------------------

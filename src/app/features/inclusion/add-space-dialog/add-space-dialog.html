@@ -1,0 +1,57 @@
+<app-modal-shell title="Agregar espacio al plan" icon="building" size="wide" (closed)="closed.emit()">
+  <div class="modal-body">
+    @if (loadError(); as message) {
+      <p class="alert alert-error" role="alert">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </p>
+    } @else if (spaces() === null) {
+      <div class="ts-loading" role="status">
+        <span class="ts-spinner" aria-hidden="true"></span>
+        Cargando espacios...
+      </div>
+    } @else if (available().length === 0) {
+      <div class="empty-state">
+        <i class="ti ti-building" aria-hidden="true"></i>
+        <p>Todos los espacios activos de la sede ya están en el plan.</p>
+      </div>
+    } @else {
+      <p class="cell-meta asd__hint">
+        Sus barreras para los perfiles del plan entran al guardar. Los espacios pendientes de evaluar las traerán
+        cuando se publique su evaluación.
+      </p>
+      <ul class="asd__list">
+        @for (space of available(); track space.publicId) {
+          <li class="asd__row">
+            <span class="asd__main">
+              <span class="cell-name">{{ space.nombre }}</span>
+              <span class="cell-sub">{{ space.tipo }}</span>
+            </span>
+            <span class="bdg" [class]="situationBadges[space.situacion]">{{ situationLabels[space.situacion] }}</span>
+            <span class="cell-meta">
+              @if (space.situacion === 'CON_BARRERAS') {
+                {{ space.barreras }} {{ space.barreras === 1 ? 'barrera' : 'barreras' }}
+              }
+            </span>
+            <button
+              class="btn btn-outline btn-sm"
+              type="button"
+              [disabled]="busyId() !== null"
+              (click)="added.emit(space)"
+            >
+              @if (busyId() === space.publicId) {
+                <span class="ts-spinner" aria-hidden="true"></span>
+              } @else {
+                <i class="ti ti-plus" aria-hidden="true"></i>
+              }
+              Agregar
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-outline btn-sm" type="button" (click)="closed.emit()">Cerrar</button>
+  </div>
+</app-modal-shell>
