@@ -7,12 +7,18 @@ import {
   AccessibilityCriterionItem,
   AccessibilitySite,
   CatalogTypeItem,
+  ChecklistView,
   CreateSpaceRequest,
+  EvaluationSummary,
+  EvaluatorOption,
   RecordStatus,
+  ResultUpdate,
   SiteAreaItem,
   SpaceDetail,
   SpaceElementRequest,
+  SpaceEvaluationMode,
   SpaceSummary,
+  UpdateResultRequest,
 } from '../../core/models/accessibility';
 import { ApiResponse } from '../../core/models/api-response';
 
@@ -118,6 +124,70 @@ export class AccessibilityApiService {
       .pipe(map((response) => response.data));
   }
 
+  // --- evaluaciones (S2) ----------------------------------------------------
+
+  evaluators(companyPublicId: string, sitePublicId: string): Observable<EvaluatorOption[]> {
+    return this.get<EvaluatorOption[]>(`${this.siteUrl(companyPublicId, sitePublicId)}/evaluators`);
+  }
+
+  evaluations(companyPublicId: string, sitePublicId: string, spacePublicId: string): Observable<EvaluationSummary[]> {
+    return this.get<EvaluationSummary[]>(`${this.spaceUrl(companyPublicId, sitePublicId, spacePublicId)}/evaluations`);
+  }
+
+  startEvaluation(
+    companyPublicId: string,
+    sitePublicId: string,
+    spacePublicId: string,
+    payload: { modo: SpaceEvaluationMode | null; sedeEvaluadorPublicId: string | null },
+  ): Observable<ChecklistView> {
+    return this.http
+      .post<ApiResponse<ChecklistView>>(`${this.spaceUrl(companyPublicId, sitePublicId, spacePublicId)}/evaluations`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  evaluation(companyPublicId: string, sitePublicId: string, spacePublicId: string, evaluationPublicId: string): Observable<ChecklistView> {
+    return this.get<ChecklistView>(this.evaluationUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId));
+  }
+
+  answer(
+    companyPublicId: string,
+    sitePublicId: string,
+    spacePublicId: string,
+    evaluationPublicId: string,
+    resultPublicId: string,
+    payload: UpdateResultRequest,
+  ): Observable<ResultUpdate> {
+    const url = `${this.evaluationUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId)}/results/${encodeURIComponent(resultPublicId)}`;
+    return this.http.put<ApiResponse<ResultUpdate>>(url, payload).pipe(map((response) => response.data));
+  }
+
+  changeMode(
+    companyPublicId: string,
+    sitePublicId: string,
+    spacePublicId: string,
+    evaluationPublicId: string,
+    modo: SpaceEvaluationMode,
+  ): Observable<ChecklistView> {
+    return this.http
+      .patch<ApiResponse<ChecklistView>>(this.evaluationUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId), { modo })
+      .pipe(map((response) => response.data));
+  }
+
+  publish(companyPublicId: string, sitePublicId: string, spacePublicId: string, evaluationPublicId: string): Observable<EvaluationSummary> {
+    return this.http
+      .post<ApiResponse<EvaluationSummary>>(
+        `${this.evaluationUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId)}/publish`,
+        {},
+      )
+      .pipe(map((response) => response.data));
+  }
+
+  discard(companyPublicId: string, sitePublicId: string, spacePublicId: string, evaluationPublicId: string): Observable<void> {
+    return this.http
+      .delete<ApiResponse<void>>(this.evaluationUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId))
+      .pipe(map(() => undefined));
+  }
+
   // --- catalogos -------------------------------------------------------------
 
   spaceTypes(): Observable<CatalogTypeItem[]> {
@@ -150,5 +220,9 @@ export class AccessibilityApiService {
 
   private spaceUrl(companyPublicId: string, sitePublicId: string, spacePublicId: string): string {
     return `${this.siteUrl(companyPublicId, sitePublicId)}/spaces/${encodeURIComponent(spacePublicId)}`;
+  }
+
+  private evaluationUrl(companyPublicId: string, sitePublicId: string, spacePublicId: string, evaluationPublicId: string): string {
+    return `${this.spaceUrl(companyPublicId, sitePublicId, spacePublicId)}/evaluations/${encodeURIComponent(evaluationPublicId)}`;
   }
 }

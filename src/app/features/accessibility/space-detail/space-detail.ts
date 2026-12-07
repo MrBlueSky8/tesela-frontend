@@ -1,10 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { backendErrorMessage } from '../../../core/helpers/backend-error-message';
-import { SiteAreaItem, SpaceDetail } from '../../../core/models/accessibility';
+import { EvaluationSummary, EvaluatorOption, SiteAreaItem, SpaceDetail } from '../../../core/models/accessibility';
 import { CompanyContextService } from '../../../core/services/company-context-service';
 import { ToastService } from '../../../core/services/toast-service';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
@@ -18,22 +18,24 @@ import {
   spaceLink,
   spaceTypeIcon,
 } from '../accessibility-rules';
+import { EvaluatorDialog } from '../evaluator-dialog/evaluator-dialog';
 import { MoveSpaceDialog } from '../move-space-dialog/move-space-dialog';
 
 /**
  * Detalle de un espacio (S1, Hito 5): datos, elementos y acciones (renombrar,
- * mover de area, editar elementos, desactivar o reactivar). El checklist de
- * evaluacion se suma aqui en S2.
+ * mover de area, editar elementos, desactivar o reactivar) y la evaluacion:
+ * iniciar, continuar el borrador o reevaluar (S2).
  */
 @Component({
   selector: 'app-space-detail',
-  imports: [RouterLink, DatePipe, ConfirmDialog, MoveSpaceDialog],
+  imports: [RouterLink, DatePipe, ConfirmDialog, MoveSpaceDialog, EvaluatorDialog],
   templateUrl: './space-detail.html',
   styleUrl: './space-detail.scss',
 })
 export class SpaceDetailPage {
   private readonly api = inject(AccessibilityApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly company = inject(CompanyContextService).company;
 
@@ -56,6 +58,12 @@ export class SpaceDetailPage {
   readonly moving = signal(false);
   readonly confirmingStatus = signal(false);
 
+  readonly evaluations = signal<EvaluationSummary[]>([]);
+  readonly evaluators = signal<EvaluatorOption[] | null>(null);
+  readonly choosingEvaluator = signal(false);
+  readonly draft = computed(() => this.evaluations().find((e) => e.estado === 'BORRADOR') ?? null);
+  readonly vigente = computed(() => this.evaluations().find((e) => e.estado === 'VIGENTE') ?? null);
+
   readonly badge = computed(() => {
     const current = this.detail();
     return current ? spaceBadge(current.espacio) : null;
@@ -73,6 +81,55 @@ export class SpaceDetailPage {
       next: (detail) => this.detail.set(detail),
       error: (error: unknown) => this.loadError.set(backendErrorMessage(error, 'No pudimos cargar el espacio.')),
     });
+    this.api.evaluations(this.companyId(), this.sitePublicId, this.spacePublicId).subscribe({
+      next: (list) => this.evaluations.set(list),
+      error: () => this.evaluations.set([]),
+    });
+  }
+
+  evaluationLink(evaluationPublicId: string): string[] {
+    return spaceLink(this.sitePublicId, this.spacePublicId, 'evaluacion', evaluationPublicId);
+  }
+
+  /** Un Evaluador de la sede inicia directo; quien no la tiene asignada elige al evaluador. */
+  startEvaluation(): void {
+    this.actionError.set(null);
+    this.busy.set(true);
+    this.api.evaluators(this.companyId(), this.sitePublicId).subscribe({
+      next: (list) => {
+        this.busy.set(false);
+        if (list.some((e) => e.propio)) {
+          this.start(null);
+        } else {
+          this.evaluators.set(list);
+          this.choosingEvaluator.set(true);
+        }
+      },
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.actionError.set(backendErrorMessage(error, 'No pudimos iniciar la evaluación.'));
+      },
+    });
+  }
+
+  start(evaluatorPublicId: string | null): void {
+    this.busy.set(true);
+    this.actionError.set(null);
+    this.api
+      .startEvaluation(this.companyId(), this.sitePublicId, this.spacePublicId, {
+        modo: null,
+        sedeEvaluadorPublicId: evaluatorPublicId,
+      })
+      .subscribe({
+        next: (view) => {
+          this.busy.set(false);
+          void this.router.navigate(this.evaluationLink(view.evaluacion.publicId));
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.actionError.set(backendErrorMessage(error, 'No pudimos iniciar la evaluación.'));
+        },
+      });
   }
 
   startRename(): void {

@@ -1,0 +1,158 @@
+<a class="sc__back" [routerLink]="detailLink">
+  <i class="ti ti-arrow-left" aria-hidden="true"></i>
+  Volver al espacio
+</a>
+
+@if (loadError(); as message) {
+  <div class="alert alert-error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+    <button class="btn btn-outline btn-sm" type="button" (click)="load()">Reintentar</button>
+  </div>
+} @else if (view(); as current) {
+  @let ev = current.evaluacion;
+  @let c = ev.contadores;
+  <div class="ph-row">
+    <div>
+      <div class="ph-t">{{ current.espacio.nombre }}</div>
+      <div class="ph-s">
+        {{ current.sede.nombre }} · Evaluador: {{ ev.evaluador.nombre }}
+        @if (!editable()) {
+          · Publicada el {{ ev.fechaFinalizacion | date: 'dd/MM/yyyy' }}
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (editable()) {
+    <div class="sc__modes" role="radiogroup" aria-label="Modo de evaluación">
+      @for (mode of modes; track mode) {
+        <button
+          type="button"
+          role="radio"
+          class="sc__mode"
+          [class.sc__mode--on]="ev.modo === mode"
+          [attr.aria-checked]="ev.modo === mode"
+          [disabled]="busy()"
+          (click)="changeMode(mode)"
+        >
+          {{ modeLabels[mode] }}
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="alert alert-amber" role="status">
+      <i class="ti ti-lock" aria-hidden="true"></i>
+      <span>Evaluación publicada: se muestra en solo lectura. Para cambiarla, reevalúa el espacio.</span>
+    </p>
+  }
+
+  <div class="sc__stats" role="status">
+    <span class="sc__stat"><i class="ti ti-list-check" aria-hidden="true"></i>{{ verified() }}/{{ c.total }} verificados</span>
+    <span class="sc__stat sc__stat--ok"><i class="ti ti-check" aria-hidden="true"></i>{{ c.cumple }} cumplen</span>
+    <span class="sc__stat sc__stat--bad"><i class="ti ti-x" aria-hidden="true"></i>{{ c.noCumple }} no cumplen</span>
+    <span class="sc__stat"><i class="ti ti-minus" aria-hidden="true"></i>{{ c.noAplica }} N/A</span>
+    @if (c.barrerasAlta > 0) {
+      <span class="sc__stat sc__stat--bad">
+        <i class="ti ti-flag" aria-hidden="true"></i>{{ c.barrerasAlta }} {{ c.barrerasAlta === 1 ? 'barrera alta' : 'barreras altas' }}
+      </span>
+    }
+  </div>
+
+  @if (current.elementos.length === 0) {
+    <div class="empty-state">
+      <i class="ti ti-box" aria-hidden="true"></i>
+      <p>El espacio no tiene elementos que evaluar.</p>
+    </div>
+  }
+
+  @for (element of current.elementos; track element.publicId) {
+    <section class="det-card sc__element" [attr.aria-label]="element.nombre">
+      <div class="sc__element-head">
+        <span class="sc__element-icon" aria-hidden="true">
+          <i class="ti" [class]="'ti-' + elementIcon(element.tipo.nombre)"></i>
+        </span>
+        <span class="sc__element-text">
+          <span class="cell-name">{{ element.nombre }}</span>
+          <span class="cell-sub">{{ element.tipo.nombre }} · {{ element.resultados.length }} ítems normativos</span>
+        </span>
+        <span class="cell-meta">{{ answeredCount(element) }}/{{ element.resultados.length }} verificados</span>
+      </div>
+      @for (row of element.resultados; track row.publicId) {
+        <app-checklist-row
+          [row]="row"
+          [mode]="ev.modo"
+          [editable]="editable()"
+          [saving]="isSaving(row.publicId)"
+          [error]="rowError(row.publicId)"
+          (answered)="answer(row, $event)"
+        />
+      }
+    </section>
+  }
+
+  @if (editable()) {
+    <div class="sc__foot">
+      @if (actionError(); as message) {
+        <p class="alert alert-error sc__foot-msg" role="alert">
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span>{{ message }}</span>
+        </p>
+      } @else if (blocker(); as message) {
+        <p class="cell-meta sc__foot-msg" role="status">
+          {{ message }}
+          <button class="sc__link" type="button" (click)="goToNext()">Ir al siguiente</button>
+        </p>
+      } @else {
+        <p class="cell-meta sc__foot-msg" role="status">Todo respondido. Revisa y publica la evaluación.</p>
+      }
+      <div class="sc__foot-actions">
+        <button class="btn btn-ghost-red btn-sm" type="button" [disabled]="busy()" (click)="confirming.set('descartar')">
+          <i class="ti ti-trash" aria-hidden="true"></i>
+          Descartar borrador
+        </button>
+        <button
+          class="btn btn-teal btn-sm"
+          type="button"
+          [disabled]="busy() || blocker() !== null || savingRows().size > 0"
+          (click)="confirming.set('publicar')"
+        >
+          <i class="ti ti-send" aria-hidden="true"></i>
+          Publicar evaluación
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (confirming() === 'publicar') {
+    <app-confirm-dialog
+      title="Publicar la evaluación"
+      [message]="
+        'Pasa a ser la evaluación vigente de «' + current.espacio.nombre + '»' +
+        (c.noCumple > 0 ? ' con ' + c.noCumple + (c.noCumple === 1 ? ' barrera' : ' barreras') : ' sin barreras') +
+        '. Los planes que incluyen el espacio se actualizan con ella. Después ya no se puede editar: para cambiarla, se reevalúa.'
+      "
+      tone="info"
+      confirmLabel="Publicar"
+      [busy]="busy()"
+      (confirmed)="publish()"
+      (cancelled)="confirming.set(null)"
+    />
+  }
+
+  @if (confirming() === 'descartar') {
+    <app-confirm-dialog
+      title="Descartar el borrador"
+      message="Se descartan las respuestas de este borrador. La evaluación vigente, si existe, no cambia."
+      confirmLabel="Descartar"
+      [busy]="busy()"
+      (confirmed)="discard()"
+      (cancelled)="confirming.set(null)"
+    />
+  }
+} @else {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando checklist...
+  </div>
+}

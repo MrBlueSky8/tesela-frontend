@@ -117,6 +117,40 @@
     </div>
   </section>
 
+  <section class="det-card sd__evaluation" aria-labelledby="sd-evaluacion">
+    <h2 class="sd__section" id="sd-evaluacion">Evaluación</h2>
+    @if (draft(); as d) {
+      <p class="cell-meta">
+        En curso por {{ d.evaluador.nombre }} · {{ d.contadores.total - d.contadores.pendientes }}/{{ d.contadores.total }}
+        verificados
+      </p>
+      @if (active()) {
+        <a class="btn btn-teal btn-sm" [routerLink]="evaluationLink(d.publicId)">
+          <i class="ti ti-player-play" aria-hidden="true"></i>
+          Continuar evaluación
+        </a>
+      }
+    } @else if (active() && current.elementos.length > 0) {
+      <p class="cell-meta">
+        @if (vigente()) {
+          La reevaluación parte de las respuestas de la vigente: solo cambia lo que corresponda.
+        } @else {
+          Recorre el checklist normativo de cada elemento del espacio.
+        }
+      </p>
+      <button class="btn btn-teal btn-sm" type="button" [disabled]="busy()" (click)="startEvaluation()">
+        <i class="ti ti-clipboard-check" aria-hidden="true"></i>
+        {{ vigente() ? 'Reevaluar' : 'Iniciar evaluación' }}
+      </button>
+    }
+    @if (vigente(); as v) {
+      <a class="btn btn-outline btn-sm sd__view" [routerLink]="evaluationLink(v.publicId)">
+        <i class="ti ti-eye" aria-hidden="true"></i>
+        Ver evaluación vigente
+      </a>
+    }
+  </section>
+
   <section class="det-card" aria-labelledby="sd-elementos">
     <h2 class="sd__section" id="sd-elementos">Elementos</h2>
     @if (current.elementos.length === 0) {
@@ -155,6 +189,16 @@
         (closed)="moving.set(false)"
       />
     }
+  }
+
+  @if (choosingEvaluator()) {
+    <app-evaluator-dialog
+      [evaluators]="evaluators() ?? []"
+      [busy]="busy()"
+      [error]="actionError()"
+      (chosen)="start($event)"
+      (closed)="choosingEvaluator.set(false)"
+    />
   }
 
   @if (confirmingStatus()) {

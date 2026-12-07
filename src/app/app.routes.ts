@@ -356,6 +356,12 @@ export const routes: Routes = [
                 data: { breadcrumb: 'Nuevo espacio' },
               },
               {
+                path: 'sedes/:sitePublicId/espacios/:spacePublicId/evaluacion/:evaluationPublicId',
+                loadComponent: () =>
+                  import('./features/accessibility/space-checklist/space-checklist').then((m) => m.SpaceChecklistPage),
+                data: { breadcrumb: 'Evaluación' },
+              },
+              {
                 path: 'sedes/:sitePublicId/espacios/:spacePublicId/elementos',
                 loadComponent: () =>
                   import('./features/accessibility/space-elements/space-elements').then((m) => m.SpaceElementsPage),

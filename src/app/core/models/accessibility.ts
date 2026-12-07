@@ -92,3 +92,88 @@ export interface AccessibilityCriterionItem {
   elementTypePublicId: string;
   elementType: string;
 }
+
+// --- checklist y evaluaciones (S2, Hito 5) -------------------------------------
+
+export type SpaceEvaluationMode = 'DETALLADO' | 'SIMPLIFICADO';
+export type SpaceEvaluationStatus = 'BORRADOR' | 'VIGENTE' | 'REEMPLAZADA' | 'ANULADA';
+export type ChecklistResult = 'PENDIENTE' | 'CUMPLE' | 'NO_CUMPLE' | 'NO_APLICA';
+export type Correctability = 'CORREGIBLE' | 'PARCIALMENTE' | 'SIN_SOLUCION_VIABLE';
+export type VerificationType = 'MEDICION' | 'PRESENCIA' | 'CONDICIONAL';
+
+export interface EvaluatorOption {
+  publicId: string;
+  nombre: string;
+  email: string;
+  /** Es la asignacion del usuario que consulta. */
+  propio: boolean;
+}
+
+export interface EvaluationCounters {
+  total: number;
+  pendientes: number;
+  cumple: number;
+  noCumple: number;
+  noAplica: number;
+  barrerasAlta: number;
+  sinCorregibilidad: number;
+}
+
+export interface EvaluationSummary {
+  publicId: string;
+  estado: SpaceEvaluationStatus;
+  modo: SpaceEvaluationMode;
+  evaluador: AccessibilityRef;
+  fechaCreacion: string;
+  fechaFinalizacion: string | null;
+  contadores: EvaluationCounters;
+}
+
+export interface ChecklistCriterion {
+  publicId: string;
+  orden: number;
+  norma: string;
+  referencia: string;
+  indicador: string;
+  instruccion: string;
+  tipoVerificacion: VerificationType;
+  unidad: string | null;
+  dimension: string | null;
+  minimo: number | null;
+  maximo: number | null;
+  criticidad: string;
+  diagramaUrl: string | null;
+}
+
+export interface ChecklistRow {
+  publicId: string;
+  criterio: ChecklistCriterion;
+  resultado: ChecklistResult;
+  valorMedido: number | null;
+  correctibilidad: Correctability | null;
+}
+
+export interface ChecklistElement {
+  publicId: string;
+  nombre: string;
+  tipo: AccessibilityTypeRef;
+  resultados: ChecklistRow[];
+}
+
+export interface ChecklistView {
+  evaluacion: EvaluationSummary;
+  espacio: AccessibilityRef;
+  sede: AccessibilityRef;
+  elementos: ChecklistElement[];
+}
+
+export interface UpdateResultRequest {
+  resultado: ChecklistResult;
+  valorMedido: number | null;
+  correctibilidad: Correctability | null;
+}
+
+export interface ResultUpdate {
+  fila: ChecklistRow;
+  contadores: EvaluationCounters;
+}
