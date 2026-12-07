@@ -96,7 +96,8 @@
             @case ('EVALUADA') {
               Vigente desde {{ space.fechaEvaluacion | date: 'dd/MM/yyyy' }} ·
               {{ space.barrerasAlta + space.barrerasMedia }}
-              {{ space.barrerasAlta + space.barrerasMedia === 1 ? 'barrera' : 'barreras' }}
+              {{ space.barrerasAlta + space.barrerasMedia === 1 ? 'barrera' : 'barreras' }} ·
+              {{ formatCompliance(space.cumplimiento) }} de cumplimiento
             }
             @case ('EN_BORRADOR') {
               En evaluación

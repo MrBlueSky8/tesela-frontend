@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm
 import { AccessibilityApiService } from '../accessibility-api-service';
 import { groupByArea, MODULE_ROUTE, spaceBadge, spaceLink, spaceTypeIcon } from '../accessibility-rules';
 import { AreaDialog } from '../area-dialog/area-dialog';
+import { formatCompliance } from '../summary-rules';
 import { MoveSpaceDialog } from '../move-space-dialog/move-space-dialog';
 
 /**
@@ -33,6 +34,7 @@ export class AccessibilityHome {
   readonly moduleRoute = MODULE_ROUTE;
   readonly typeIcon = spaceTypeIcon;
   readonly badge = spaceBadge;
+  readonly formatCompliance = formatCompliance;
 
   readonly sites = signal<AccessibilitySite[] | null>(null);
   readonly site = signal<string | null>(null);

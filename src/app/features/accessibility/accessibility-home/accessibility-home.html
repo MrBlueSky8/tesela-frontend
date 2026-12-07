@@ -11,6 +11,10 @@
     </div>
     @if (site()) {
       <div class="ah__head-actions">
+        <a class="btn btn-outline btn-sm" [routerLink]="[moduleRoute, 'resumen']" [queryParams]="{ sede: site() }">
+          <i class="ti ti-chart-bar" aria-hidden="true"></i>
+          Ver resumen
+        </a>
         <button class="btn btn-outline btn-sm" type="button" (click)="openAreaDialog('nueva')">
           <i class="ti ti-folder-plus" aria-hidden="true"></i>
           Nueva área
@@ -165,6 +169,9 @@
                       <span class="cell-sub">
                         {{ space.tipo.nombre }} · {{ space.elementos }}
                         {{ space.elementos === 1 ? 'elemento' : 'elementos' }}
+                        @if (space.evaluacion === 'EVALUADA') {
+                          · {{ formatCompliance(space.cumplimiento) }} de cumplimiento
+                        }
                       </span>
                     </span>
                     <span class="bdg" [class]="b.tone">{{ b.label }}</span>

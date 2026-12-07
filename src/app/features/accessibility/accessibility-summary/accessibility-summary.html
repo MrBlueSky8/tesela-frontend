@@ -1,0 +1,184 @@
+<a class="as__back" [routerLink]="moduleRoute" [queryParams]="{ sede: site() }">
+  <i class="ti ti-arrow-left" aria-hidden="true"></i>
+  Volver a los espacios
+</a>
+
+<div class="ph-row">
+  <div>
+    <div class="ph-t">Resumen de accesibilidad</div>
+    <div class="ph-s">
+      Cumplimiento y espacios con mayores barreras o mayores posibilidades
+      @if (company(); as current) {
+        · {{ current.nombre }}
+      }
+    </div>
+  </div>
+</div>
+
+@if (sites(); as list) {
+  <div class="as__toolbar">
+    @if (list.length > 1) {
+      <div class="fg as__field">
+        <label class="fl" for="as-sede">Sede</label>
+        <select class="fsel" id="as-sede" (change)="onSite($event)">
+          <option value="" disabled [selected]="!site()">Elige una sede</option>
+          @for (s of list; track s.publicId) {
+            <option [value]="s.publicId" [selected]="site() === s.publicId">{{ s.nombre }}</option>
+          }
+        </select>
+      </div>
+    }
+    @if (summary(); as s) {
+      <div class="fg as__field">
+        <label class="fl" for="as-perfil">Perfil</label>
+        <select class="fsel" id="as-perfil" (change)="onProfile($event)">
+          <option value="" [selected]="!profile()">Todos los perfiles</option>
+          @for (p of s.perfiles; track p.publicId) {
+            <option [value]="p.publicId" [selected]="profile() === p.publicId">{{ p.nombre }}</option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+}
+
+@if (loadError(); as message) {
+  <div class="alert alert-error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+    <button class="btn btn-outline btn-sm" type="button" (click)="load()">Reintentar</button>
+  </div>
+} @else if (sites()?.length === 0) {
+  <div class="empty-state">
+    <i class="ti ti-building" aria-hidden="true"></i>
+    <p>No tienes sedes asignadas en este módulo.</p>
+  </div>
+} @else if (summary(); as s) {
+  @if (s.perfil) {
+    <p class="cell-meta as__note" role="status">
+      Solo se cuentan los criterios que afectan a <strong>{{ s.perfil.nombre }}</strong>.
+    </p>
+  }
+
+  <div class="stat-row" [class.as__loading]="loading()">
+    <div class="stat-card">
+      <div class="stat-val">{{ formatCompliance(s.cumplimiento) }}</div>
+      <div class="stat-lbl">Cumplimiento de la sede</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">{{ s.espaciosEvaluados }}/{{ s.espaciosActivos }}</div>
+      <div class="stat-lbl">Cobertura: {{ coverage() }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val as__bad">{{ s.barrerasAlta }}</div>
+      <div class="stat-lbl">Barreras de urgencia alta · {{ s.barrerasMedia }} media</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">{{ s.sinSolucion }}</div>
+      <div class="stat-lbl">Sin solución viable</div>
+    </div>
+  </div>
+
+  <section class="det-card" aria-labelledby="as-areas">
+    <h2 class="as__section" id="as-areas">Cumplimiento por área</h2>
+    @if (s.areas.length === 0) {
+      <p class="cell-meta">La sede aún no tiene espacios.</p>
+    } @else {
+      <ul class="as__areas">
+        @for (a of s.areas; track a.area?.publicId ?? 'sin-area') {
+          <li class="as__area">
+            <span class="as__area-name">
+              <span class="cell-name">{{ a.area?.nombre ?? 'Sin área asignada' }}</span>
+              <span class="cell-sub">{{ a.evaluados }} de {{ a.espacios }} evaluados · {{ a.barreras }} barreras</span>
+            </span>
+            <span class="as__bar" role="img" [attr.aria-label]="'Cumplimiento ' + formatCompliance(a.cumplimiento)">
+              <span class="as__bar-fill" [style.width.%]="complianceWidth(a.cumplimiento)"></span>
+            </span>
+            <span class="as__pct">{{ formatCompliance(a.cumplimiento) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <div class="as__rankings">
+    <section class="det-card" aria-labelledby="as-barreras">
+      <h2 class="as__section" id="as-barreras">Mayores barreras</h2>
+      @if (barriersRanking().length === 0) {
+        <p class="cell-meta">Ningún espacio evaluado tiene barreras{{ s.perfil ? ' para este perfil' : '' }}.</p>
+      } @else {
+        <ol class="as__list">
+          @for (r of barriersRanking(); track r.publicId) {
+            <li class="as__item">
+              <span class="as__item-main">
+                <a class="cell-name" [routerLink]="spaceLink(r)">{{ r.nombre }}</a>
+                <span class="cell-sub">{{ r.tipo }}{{ r.area ? ' · ' + r.area.nombre : '' }}</span>
+              </span>
+              <span class="as__item-tags">
+                @if (r.barrerasAlta > 0) {
+                  <span class="bdg bdg-red">{{ r.barrerasAlta }} alta</span>
+                }
+                @if (r.barrerasMedia > 0) {
+                  <span class="bdg bdg-amber">{{ r.barrerasMedia }} media</span>
+                }
+                @if (r.sinSolucion > 0) {
+                  <span class="bdg bdg-gray">{{ r.sinSolucion }} sin solución</span>
+                }
+              </span>
+              <span class="as__item-pct">
+                {{ formatCompliance(r.cumplimiento) }}
+                @if (findingsLink(r); as link) {
+                  <a class="as__link" [routerLink]="link">Hallazgos</a>
+                }
+              </span>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
+    <section class="det-card" aria-labelledby="as-posibilidades">
+      <h2 class="as__section" id="as-posibilidades">Mayores posibilidades</h2>
+      @if (possibilitiesRanking().length === 0) {
+        <p class="cell-meta">Aún no hay espacios evaluados.</p>
+      } @else {
+        <ol class="as__list">
+          @for (r of possibilitiesRanking(); track r.publicId) {
+            <li class="as__item">
+              <span class="as__item-main">
+                <a class="cell-name" [routerLink]="spaceLink(r)">{{ r.nombre }}</a>
+                <span class="cell-sub">{{ r.tipo }}{{ r.area ? ' · ' + r.area.nombre : '' }}</span>
+              </span>
+              <span class="as__item-tags">
+                <span class="bdg" [class]="stateTones[r.estado]">{{ stateLabels[r.estado] }}</span>
+              </span>
+              <span class="as__item-pct">{{ formatCompliance(r.cumplimiento) }}</span>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  </div>
+
+  @if (pending().length > 0) {
+    <section class="det-card" aria-labelledby="as-pendientes">
+      <h2 class="as__section" id="as-pendientes">Por evaluar</h2>
+      <p class="cell-meta">No cuentan en el cumplimiento hasta que se publique su evaluación.</p>
+      <ul class="as__pending">
+        @for (r of pending(); track r.publicId) {
+          <li><a [routerLink]="spaceLink(r)">{{ r.nombre }}</a></li>
+        }
+      </ul>
+    </section>
+  }
+} @else if (loading()) {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando resumen...
+  </div>
+} @else if (!site()) {
+  <div class="empty-state">
+    <i class="ti ti-map-pin" aria-hidden="true"></i>
+    <p>Elige una sede para ver su resumen.</p>
+  </div>
+}

@@ -19,6 +19,7 @@ import {
   spaceTypeIcon,
 } from '../accessibility-rules';
 import { EvaluatorDialog } from '../evaluator-dialog/evaluator-dialog';
+import { formatCompliance } from '../summary-rules';
 import { MoveSpaceDialog } from '../move-space-dialog/move-space-dialog';
 
 /**
@@ -46,6 +47,7 @@ export class SpaceDetailPage {
   readonly nameMax = SPACE_NAME_MAX;
   readonly typeIcon = spaceTypeIcon;
   readonly elementIcon = elementTypeIcon;
+  readonly formatCompliance = formatCompliance;
 
   readonly detail = signal<SpaceDetail | null>(null);
   readonly loadError = signal<string | null>(null);

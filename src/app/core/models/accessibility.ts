@@ -44,6 +44,8 @@ export interface SpaceSummary {
   evaluacion: SpaceEvaluationState;
   barrerasAlta: number;
   barrerasMedia: number;
+  /** Cumplimiento de la vigente; null = sin datos (S4). */
+  cumplimiento: number | null;
   fechaEvaluacion: string | null;
   fechaActualizacion: string;
 }
@@ -214,4 +216,45 @@ export interface FindingsView {
   sede: AccessibilityRef;
   estado: AccessibilityState;
   barreras: Finding[];
+}
+
+// --- resumen de la sede (S4, Hito 5) -------------------------------------------
+
+export interface AreaSummary {
+  /** null = espacios sin area. */
+  area: AccessibilityRef | null;
+  cumplimiento: number | null;
+  espacios: number;
+  evaluados: number;
+  barreras: number;
+}
+
+export interface SummarySpaceRow {
+  publicId: string;
+  nombre: string;
+  tipo: string;
+  area: AccessibilityRef | null;
+  estado: AccessibilityState;
+  cumplimiento: number | null;
+  cumple: number;
+  noCumple: number;
+  barrerasAlta: number;
+  barrerasMedia: number;
+  sinSolucion: number;
+  evaluacionPublicId: string | null;
+  fechaEvaluacion: string | null;
+}
+
+export interface SiteSummary {
+  sede: AccessibilityRef;
+  perfil: FindingProfile | null;
+  cumplimiento: number | null;
+  espaciosActivos: number;
+  espaciosEvaluados: number;
+  barrerasAlta: number;
+  barrerasMedia: number;
+  sinSolucion: number;
+  areas: AreaSummary[];
+  espacios: SummarySpaceRow[];
+  perfiles: FindingProfile[];
 }

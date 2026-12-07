@@ -15,6 +15,7 @@ import {
   RecordStatus,
   ResultUpdate,
   SiteAreaItem,
+  SiteSummary,
   SpaceDetail,
   SpaceElementRequest,
   SpaceEvaluationMode,
@@ -122,6 +123,18 @@ export class AccessibilityApiService {
       .put<ApiResponse<SpaceDetail>>(`${this.spaceUrl(companyPublicId, sitePublicId, spacePublicId)}/elements`, {
         elementos,
       })
+      .pipe(map((response) => response.data));
+  }
+
+  // --- resumen (S4) --------------------------------------------------------
+
+  summary(companyPublicId: string, sitePublicId: string, profilePublicId: string | null): Observable<SiteSummary> {
+    let params = new HttpParams();
+    if (profilePublicId) {
+      params = params.set('perfil', profilePublicId);
+    }
+    return this.http
+      .get<ApiResponse<SiteSummary>>(`${this.siteUrl(companyPublicId, sitePublicId)}/summary`, { params })
       .pipe(map((response) => response.data));
   }
 

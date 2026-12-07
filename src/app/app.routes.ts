@@ -350,6 +350,14 @@ export const routes: Routes = [
                 data: { breadcrumb: '' },
               },
               {
+                path: 'resumen',
+                loadComponent: () =>
+                  import('./features/accessibility/accessibility-summary/accessibility-summary').then(
+                    (m) => m.AccessibilitySummaryPage,
+                  ),
+                data: { breadcrumb: 'Resumen' },
+              },
+              {
                 path: 'sedes/:sitePublicId/espacios/nuevo',
                 loadComponent: () =>
                   import('./features/accessibility/space-wizard/space-wizard').then((m) => m.SpaceWizard),

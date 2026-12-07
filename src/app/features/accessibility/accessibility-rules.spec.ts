@@ -24,6 +24,7 @@ function space(cambios: Partial<SpaceSummary> = {}): SpaceSummary {
     evaluacion: 'SIN_EVALUAR',
     barrerasAlta: 0,
     barrerasMedia: 0,
+    cumplimiento: null,
     fechaEvaluacion: null,
     fechaActualizacion: '2026-12-07T10:00:00Z',
     ...cambios,
