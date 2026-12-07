@@ -15,6 +15,7 @@ import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm
 import { AccessibilityApiService } from '../accessibility-api-service';
 import { elementTypeIcon, spaceLink } from '../accessibility-rules';
 import { ChecklistRowComponent } from '../checklist-row/checklist-row';
+import { EvidenceDialog } from '../evidence-dialog/evidence-dialog';
 import { answeredCount, firstToReview, MODE_LABELS, publishBlocker } from '../checklist-rules';
 
 /**
@@ -25,7 +26,7 @@ import { answeredCount, firstToReview, MODE_LABELS, publishBlocker } from '../ch
  */
 @Component({
   selector: 'app-space-checklist',
-  imports: [RouterLink, DatePipe, ConfirmDialog, ChecklistRowComponent],
+  imports: [RouterLink, DatePipe, ConfirmDialog, ChecklistRowComponent, EvidenceDialog],
   templateUrl: './space-checklist.html',
   styleUrl: './space-checklist.scss',
 })
@@ -53,6 +54,8 @@ export class SpaceChecklistPage {
   readonly busy = signal(false);
   readonly actionError = signal<string | null>(null);
   readonly confirming = signal<'publicar' | 'descartar' | null>(null);
+  /** Fila cuyas fotos se estan viendo (S5). */
+  readonly photoRow = signal<{ row: ChecklistRow; element: string } | null>(null);
 
   readonly editable = computed(() => this.view()?.evaluacion.estado === 'BORRADOR');
   readonly counters = computed(() => this.view()?.evaluacion.contadores ?? null);
@@ -103,6 +106,23 @@ export class SpaceChecklistPage {
           this.setRowError(row.publicId, backendErrorMessage(error, 'No se guardó la respuesta.'));
         },
       });
+  }
+
+  /** Las fotos cambiaron en el dialogo: se reflejan en la fila. */
+  onPhotosChanged(row: ChecklistRow, evidencias: ChecklistRow['evidencias']): void {
+    const current = this.view();
+    if (!current) {
+      return;
+    }
+    const updated = { ...row, evidencias };
+    this.photoRow.update((open) => (open ? { ...open, row: updated } : open));
+    this.view.set({
+      ...current,
+      elementos: current.elementos.map((e) => ({
+        ...e,
+        resultados: e.resultados.map((r) => (r.publicId === row.publicId ? updated : r)),
+      })),
+    });
   }
 
   changeMode(modo: SpaceEvaluationMode): void {

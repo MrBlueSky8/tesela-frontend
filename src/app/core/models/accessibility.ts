@@ -147,12 +147,24 @@ export interface ChecklistCriterion {
   diagramaUrl: string | null;
 }
 
+/** Foto de evidencia (S5); el contenido se pide al backend con la sesion, no tiene URL publica. */
+export interface EvidenceItem {
+  publicId: string;
+  nombreArchivo: string;
+  tipoMime: string;
+  tamanioBytes: number | null;
+  descripcion: string | null;
+  subidoPor: string;
+  fechaCreacion: string;
+}
+
 export interface ChecklistRow {
   publicId: string;
   criterio: ChecklistCriterion;
   resultado: ChecklistResult;
   valorMedido: number | null;
   correctibilidad: Correctability | null;
+  evidencias: EvidenceItem[];
 }
 
 export interface ChecklistElement {
@@ -208,6 +220,7 @@ export interface Finding {
   unidad: string | null;
   dimension: string | null;
   perfiles: FindingProfile[];
+  evidencias: EvidenceItem[];
 }
 
 export interface FindingsView {

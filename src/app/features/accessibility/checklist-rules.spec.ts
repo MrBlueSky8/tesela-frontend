@@ -31,7 +31,7 @@ function criterion(cambios: Partial<ChecklistCriterion> = {}): ChecklistCriterio
 }
 
 function row(publicId: string, cambios: Partial<ChecklistRow> = {}): ChecklistRow {
-  return { publicId, criterio: criterion(), resultado: 'PENDIENTE', valorMedido: null, correctibilidad: null, ...cambios };
+  return { publicId, criterio: criterion(), resultado: 'PENDIENTE', valorMedido: null, correctibilidad: null, evidencias: [], ...cambios };
 }
 
 function counters(cambios: Partial<EvaluationCounters> = {}): EvaluationCounters {

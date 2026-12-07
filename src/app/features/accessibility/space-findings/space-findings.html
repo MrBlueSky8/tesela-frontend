@@ -161,6 +161,25 @@
               }
             </div>
           </div>
+          @if (b.evidencias.length > 0) {
+            <div class="sf__photos">
+              @for (photo of b.evidencias; track photo.publicId) {
+                <button
+                  class="sf__photo"
+                  type="button"
+                  [attr.aria-label]="'Ver foto: ' + (photo.descripcion ?? photo.nombreArchivo)"
+                  (click)="photoFinding.set(b)"
+                >
+                  <app-evidence-image
+                    [sitePublicId]="sitePublicId"
+                    [spacePublicId]="spacePublicId"
+                    [evidencePublicId]="photo.publicId"
+                    [alt]="photo.descripcion ?? photo.nombreArchivo"
+                  />
+                </button>
+              }
+            </div>
+          }
           <div class="sf__profiles">
             <span class="det-lbl">Perfiles afectados:</span>
             @for (p of b.perfiles; track p.publicId) {
@@ -172,6 +191,18 @@
         </li>
       }
     </ul>
+  }
+  @if (photoFinding(); as f) {
+    <app-evidence-dialog
+      [title]="'Fotos — ' + f.elemento"
+      [sitePublicId]="sitePublicId"
+      [spacePublicId]="spacePublicId"
+      [evaluationPublicId]="evaluationPublicId"
+      [resultPublicId]="f.resultadoPublicId"
+      [evidences]="f.evidencias"
+      [editable]="false"
+      (closed)="photoFinding.set(null)"
+    />
   }
 } @else {
   <div class="ts-loading" role="status">

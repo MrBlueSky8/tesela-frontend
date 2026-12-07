@@ -11,6 +11,7 @@ import {
   CreateSpaceRequest,
   EvaluationSummary,
   EvaluatorOption,
+  EvidenceItem,
   FindingsView,
   RecordStatus,
   ResultUpdate,
@@ -124,6 +125,52 @@ export class AccessibilityApiService {
         elementos,
       })
       .pipe(map((response) => response.data));
+  }
+
+  // --- evidencias (S5) -----------------------------------------------------
+
+  uploadEvidence(
+    companyPublicId: string,
+    sitePublicId: string,
+    spacePublicId: string,
+    evaluationPublicId: string,
+    resultPublicId: string,
+    file: Blob,
+    fileName: string,
+    descripcion: string | null,
+  ): Observable<EvidenceItem> {
+    const form = new FormData();
+    form.append('file', file, fileName);
+    if (descripcion) {
+      form.append('descripcion', descripcion);
+    }
+    return this.http
+      .post<ApiResponse<EvidenceItem>>(this.evidencesUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId, resultPublicId), form)
+      .pipe(map((response) => response.data));
+  }
+
+  deleteEvidence(
+    companyPublicId: string,
+    sitePublicId: string,
+    spacePublicId: string,
+    evaluationPublicId: string,
+    resultPublicId: string,
+    evidencePublicId: string,
+  ): Observable<void> {
+    const url = `${this.evidencesUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId, resultPublicId)}/${encodeURIComponent(evidencePublicId)}`;
+    return this.http.delete<ApiResponse<void>>(url).pipe(map(() => undefined));
+  }
+
+  /** Contenido de una foto: lo entrega el backend solo a quien tiene acceso a la sede. */
+  evidenceContent(companyPublicId: string, sitePublicId: string, spacePublicId: string, evidencePublicId: string): Observable<Blob> {
+    return this.http.get(
+      `${this.spaceUrl(companyPublicId, sitePublicId, spacePublicId)}/evidences/${encodeURIComponent(evidencePublicId)}/content`,
+      { responseType: 'blob' },
+    );
+  }
+
+  private evidencesUrl(companyPublicId: string, sitePublicId: string, spacePublicId: string, evaluationPublicId: string, resultPublicId: string): string {
+    return `${this.evaluationUrl(companyPublicId, sitePublicId, spacePublicId, evaluationPublicId)}/results/${encodeURIComponent(resultPublicId)}/evidences`;
   }
 
   // --- resumen (S4) --------------------------------------------------------

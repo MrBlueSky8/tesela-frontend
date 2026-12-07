@@ -3,10 +3,12 @@ import { afterNextRender, Component, computed, inject, Injector, signal } from '
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { backendErrorMessage } from '../../../core/helpers/backend-error-message';
-import { FindingsView } from '../../../core/models/accessibility';
+import { Finding, FindingsView } from '../../../core/models/accessibility';
 import { CompanyContextService } from '../../../core/services/company-context-service';
 import { AccessibilityApiService } from '../accessibility-api-service';
 import { spaceLink } from '../accessibility-rules';
+import { EvidenceDialog } from '../evidence-dialog/evidence-dialog';
+import { EvidenceImage } from '../evidence-image/evidence-image';
 import {
   correctabilityTag,
   filterByProfile,
@@ -26,7 +28,7 @@ import {
  */
 @Component({
   selector: 'app-space-findings',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, EvidenceImage, EvidenceDialog],
   templateUrl: './space-findings.html',
   styleUrl: './space-findings.scss',
 })
@@ -52,6 +54,8 @@ export class SpaceFindingsPage {
   readonly profile = signal<string | null>(null);
   /** Tarjeta a la que se llego desde un plan del Modulo 3. */
   readonly highlighted = signal<string | null>(null);
+  /** Barrera cuyas fotos se amplian (S5). */
+  readonly photoFinding = signal<Finding | null>(null);
 
   readonly summary = computed(() => profileSummary(this.view()?.barreras ?? []));
   readonly visible = computed(() => filterByProfile(this.view()?.barreras ?? [], this.profile()));

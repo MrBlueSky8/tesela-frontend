@@ -17,12 +17,25 @@
   <div class="cr__body">
     <p class="cr__indicator">{{ c.indicador }}</p>
     <p class="cr__ref">{{ c.norma }} · {{ c.referencia }} · {{ c.instruccion }}</p>
-    @if (c.diagramaUrl) {
-      <a class="cr__diagram" [href]="c.diagramaUrl" target="_blank" rel="noopener">
-        <i class="ti ti-ruler-2" aria-hidden="true"></i>
-        Diagrama normativo
-      </a>
-    }
+    <div class="cr__extras">
+      @if (c.diagramaUrl) {
+        <a class="cr__diagram" [href]="c.diagramaUrl" target="_blank" rel="noopener">
+          <i class="ti ti-ruler-2" aria-hidden="true"></i>
+          Diagrama normativo
+        </a>
+      }
+      @if (editable() || r.evidencias.length > 0) {
+        <button
+          class="cr__photos"
+          type="button"
+          [class.cr__photos--has]="r.evidencias.length > 0"
+          (click)="photos.emit()"
+        >
+          <i class="ti ti-camera" aria-hidden="true"></i>
+          Fotos ({{ r.evidencias.length }}/3)
+        </button>
+      }
+    </div>
   </div>
 
   <div class="cr__answer">

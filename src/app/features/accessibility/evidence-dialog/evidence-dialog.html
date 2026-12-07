@@ -1,0 +1,90 @@
+<app-modal-shell [title]="title()" icon="camera" size="wide" (closed)="closed.emit()">
+  <div class="modal-body">
+    @if (enlarged(); as item) {
+      <div class="ed__big">
+        <app-evidence-image
+          [sitePublicId]="sitePublicId()"
+          [spacePublicId]="spacePublicId()"
+          [evidencePublicId]="item.publicId"
+          [alt]="item.descripcion ?? item.nombreArchivo"
+          imageClass="ei--full"
+        />
+        <p class="cell-meta">{{ item.descripcion ?? item.nombreArchivo }} · {{ item.subidoPor }}</p>
+        <button class="btn btn-outline btn-sm" type="button" (click)="enlarged.set(null)">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i>
+          Volver a las fotos
+        </button>
+      </div>
+    } @else {
+      <p class="cell-meta ed__count">Fotos del evaluador ({{ evidences().length }}/{{ maxPhotos }})</p>
+      <ul class="ed__grid">
+        @for (item of evidences(); track item.publicId) {
+          <li class="ed__item">
+            <button class="ed__thumb" type="button" [attr.aria-label]="'Ampliar ' + (item.descripcion ?? item.nombreArchivo)" (click)="enlarged.set(item)">
+              <app-evidence-image
+                [sitePublicId]="sitePublicId()"
+                [spacePublicId]="spacePublicId()"
+                [evidencePublicId]="item.publicId"
+                [alt]="item.descripcion ?? item.nombreArchivo"
+              />
+            </button>
+            <span class="cell-sub ed__caption">{{ item.descripcion ?? item.nombreArchivo }}</span>
+            @if (editable()) {
+              <button
+                class="btn btn-ghost-red btn-sm"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'Quitar ' + (item.descripcion ?? item.nombreArchivo)"
+                (click)="remove(item)"
+              >
+                <i class="ti ti-trash" aria-hidden="true"></i>
+                Quitar
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="cell-meta">Aún no hay fotos.</li>
+        }
+      </ul>
+
+      @if (canAdd()) {
+        <div class="ed__add">
+          <div class="fg">
+            <label class="fl" for="ed-descripcion">Descripción <span class="opt">opcional</span></label>
+            <input
+              class="fi"
+              id="ed-descripcion"
+              type="text"
+              maxlength="250"
+              placeholder="Ej.: vano de la puerta principal"
+              [value]="description()"
+              (input)="onDescription($event)"
+            />
+          </div>
+          <label class="btn btn-teal btn-sm ed__file" [class.ed__file--busy]="busy()">
+            @if (busy()) {
+              <span class="ts-spinner" aria-hidden="true"></span>
+              Subiendo...
+            } @else {
+              <i class="ti ti-camera-plus" aria-hidden="true"></i>
+              Agregar foto
+            }
+            <input type="file" [accept]="accept" capture="environment" [disabled]="busy()" (change)="onFile($event)" />
+          </label>
+        </div>
+      } @else if (editable()) {
+        <p class="cell-meta">Ya hay {{ maxPhotos }} fotos: quita una para agregar otra.</p>
+      }
+
+      @if (error(); as message) {
+        <p class="alert alert-error" role="alert">
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span>{{ message }}</span>
+        </p>
+      }
+    }
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-outline btn-sm" type="button" (click)="closed.emit()">Cerrar</button>
+  </div>
+</app-modal-shell>

@@ -22,6 +22,7 @@ function finding(cambios: Partial<Finding> = {}): Finding {
     unidad: null,
     dimension: null,
     perfiles: [WHEELCHAIR],
+    evidencias: [],
     ...cambios,
   };
 }

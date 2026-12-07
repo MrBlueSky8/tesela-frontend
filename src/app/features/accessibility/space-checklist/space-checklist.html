@@ -93,6 +93,7 @@
           [saving]="isSaving(row.publicId)"
           [error]="rowError(row.publicId)"
           (answered)="answer(row, $event)"
+          (photos)="photoRow.set({ row, element: element.nombre })"
         />
       }
     </section>
@@ -129,6 +130,20 @@
         </button>
       </div>
     </div>
+  }
+
+  @if (photoRow(); as open) {
+    <app-evidence-dialog
+      [title]="'Fotos — ' + open.element"
+      [sitePublicId]="sitePublicId"
+      [spacePublicId]="spacePublicId"
+      [evaluationPublicId]="evaluationPublicId"
+      [resultPublicId]="open.row.publicId"
+      [evidences]="open.row.evidencias"
+      [editable]="editable()"
+      (changed)="onPhotosChanged(open.row, $event)"
+      (closed)="photoRow.set(null)"
+    />
   }
 
   @if (confirming() === 'publicar') {

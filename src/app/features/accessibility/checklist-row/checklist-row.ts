@@ -36,6 +36,8 @@ export class ChecklistRowComponent {
   readonly error = input<string | null>(null);
 
   readonly answered = output<UpdateResultRequest>();
+  /** Abrir las fotos de la fila (S5). */
+  readonly photos = output<void>();
 
   readonly verificationLabels = VERIFICATION_LABELS;
   readonly correctabilityLabels = CORRECTABILITY_LABELS;

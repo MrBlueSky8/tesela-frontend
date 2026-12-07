@@ -26,6 +26,7 @@ describe('ChecklistRowComponent', () => {
       resultado: 'PENDIENTE',
       valorMedido: null,
       correctibilidad: null,
+      evidencias: [],
       ...cambios,
     };
   }
@@ -84,6 +85,34 @@ describe('ChecklistRowComponent', () => {
     expect(host.textContent).toContain('¿Es corregible?');
     button('Sin solución viable').click();
     expect(emitted).toEqual([{ resultado: 'NO_CUMPLE', valorMedido: 0.8, correctibilidad: 'SIN_SOLUCION_VIABLE' }]);
+  });
+
+  it('muestra cuantas fotos tiene la fila y pide abrirlas', () => {
+    const foto = {
+      publicId: 'evi_1',
+      nombreArchivo: 'puerta.jpg',
+      tipoMime: 'image/jpeg',
+      tamanioBytes: 1000,
+      descripcion: null,
+      subidoPor: 'Ana',
+      fechaCreacion: '2026-12-07T10:00:00Z',
+    };
+    const { fixture, host } = create(row({ evidencias: [foto] }));
+    let opened = 0;
+    fixture.componentInstance.photos.subscribe(() => opened++);
+    const button = Array.from(host.querySelectorAll('button')).find((b) => b.textContent?.includes('Fotos'))!;
+    expect(button.textContent).toContain('Fotos (1/3)');
+    button.click();
+    expect(opened).toBe(1);
+  });
+
+  it('una fila publicada sin fotos no muestra el boton', () => {
+    const fixture = TestBed.createComponent(ChecklistRowComponent);
+    fixture.componentRef.setInput('row', row());
+    fixture.componentRef.setInput('mode', 'DETALLADO');
+    fixture.componentRef.setInput('editable', false);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Fotos');
   });
 
   it('no aplica descarta la medida', () => {

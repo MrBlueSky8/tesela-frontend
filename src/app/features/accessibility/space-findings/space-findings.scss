@@ -150,3 +150,25 @@
   font-size: 12px;
   color: var(--ts-text-2);
 }
+
+.sf__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sf__photo {
+  width: 96px;
+  height: 72px;
+  padding: 0;
+  border: 1px solid var(--ts-border);
+  border-radius: 6px;
+  background: none;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.sf__photo app-evidence-image {
+  height: 100%;
+}
