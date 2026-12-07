@@ -1,0 +1,100 @@
+.cp__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 16px 0 12px;
+  border-bottom: 1px solid var(--ts-border);
+}
+
+.cp__tab {
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ts-text-3);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cp__tab:hover {
+  color: var(--ts-text);
+}
+
+.cp__tab--active {
+  border-bottom-color: var(--ts-green);
+  color: var(--ts-green-dark);
+  font-weight: 600;
+}
+
+.cp__tab:focus-visible {
+  outline: 2px solid var(--ts-green);
+  outline-offset: -2px;
+}
+
+.cp__alert {
+  margin-bottom: 12px;
+}
+
+.cp__toolbar {
+  margin-bottom: 12px;
+}
+
+.cp__filter {
+  max-width: 180px;
+}
+
+.cp__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ts-border);
+  border-radius: var(--ts-radius-sm);
+}
+
+.cp__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.cp__item + .cp__item {
+  border-top: 1px solid var(--ts-border);
+}
+
+.cp__item--off {
+  opacity: 0.7;
+}
+
+.cp__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cp__main .cell-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cp__text {
+  font-size: 13px;
+  color: var(--ts-text-2);
+}
+
+.cp__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .cp__item {
+    flex-direction: column;
+  }
+}

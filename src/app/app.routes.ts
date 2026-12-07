@@ -11,6 +11,7 @@ import {
 import { ChangePassword } from './features/auth/change-password/change-password';
 import { Auth } from './features/auth/auth';
 import { PeoplePage } from './features/platform/people-page/people-page';
+import { CatalogsPage } from './features/platform/catalogs/catalogs-page/catalogs-page';
 import { ProfilePage } from './features/account/profile-page/profile-page';
 import { PasswordReset } from './features/auth/password-reset/password-reset';
 import { CompaniesPage } from './features/companies/companies-page/companies-page';
@@ -151,6 +152,15 @@ export const routes: Routes = [
             ],
           },
         ],
+      },
+      {
+        path: 'plataforma/catalogos',
+        component: CatalogsPage,
+        canActivate: [authGuard],
+        data: {
+          breadcrumb: 'Catálogos',
+          roles: ['ADMIN_PLATAFORMA'],
+        },
       },
       {
         path: 'plataforma/personas',

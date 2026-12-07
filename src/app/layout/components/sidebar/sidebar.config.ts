@@ -41,6 +41,13 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
         route: '/plataforma/personas',
         allowedGlobalRoles: ['ADMIN_PLATAFORMA'],
       },
+      {
+        id: 'catalogs',
+        label: 'Catálogos',
+        icon: { type: 'tabler', name: 'books' },
+        route: '/plataforma/catalogos',
+        allowedGlobalRoles: ['ADMIN_PLATAFORMA'],
+      },
     ],
   },
   {

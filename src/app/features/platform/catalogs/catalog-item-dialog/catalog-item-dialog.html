@@ -1,0 +1,74 @@
+<app-modal-shell
+  [title]="(isEdit() ? 'Editar ' : 'Nuevo ') + labels().singular"
+  [icon]="labels().icon"
+  (closed)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="modal-body">
+      @if (error(); as message) {
+        <p class="alert alert-error cid__alert" role="alert">
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span>{{ message }}</span>
+        </p>
+      }
+
+      @if (isAdjustment()) {
+        <div class="fg">
+          <label class="fl" for="cid-area">Área de evaluación</label>
+          <select class="fsel" id="cid-area" formControlName="areaPublicId" [class.invalid]="fieldError('areaPublicId')">
+            <option value="" disabled>Selecciona un área</option>
+            @for (area of areas(); track area.publicId) {
+              <option [value]="area.publicId">{{ area.orden }}. {{ area.nombre }}</option>
+            }
+          </select>
+          @if (fieldError('areaPublicId'); as message) {
+            <span class="fi-err">{{ message }}</span>
+          }
+        </div>
+      } @else {
+        <div class="fg">
+          <label class="fl" for="cid-nombre">Nombre</label>
+          <input class="fi" id="cid-nombre" type="text" maxlength="150" autocomplete="off"
+                 formControlName="nombre" [class.invalid]="fieldError('nombre')" />
+          @if (fieldError('nombre'); as message) {
+            <span class="fi-err">{{ message }}</span>
+          }
+        </div>
+      }
+
+      <div class="fg">
+        <label class="fl" for="cid-detalle">{{ labels().detail }}</label>
+        @if (kind() === 'SPACE') {
+          <input class="fi" id="cid-detalle" type="text" [attr.maxlength]="labels().max"
+                 placeholder="Ej.: Zonas de trabajo" formControlName="detalle" [class.invalid]="fieldError('detalle')" />
+        } @else {
+          <textarea class="fi" id="cid-detalle" rows="3" [attr.maxlength]="labels().max"
+                    formControlName="detalle" [class.invalid]="fieldError('detalle')"></textarea>
+        }
+        @if (fieldError('detalle'); as message) {
+          <span class="fi-err">{{ message }}</span>
+        }
+      </div>
+
+      @if (isAdjustment()) {
+        <div class="fg">
+          <label class="fl" for="cid-orden">Orden dentro del área <span class="opt">opcional</span></label>
+          <input class="fi" id="cid-orden" type="text" inputmode="numeric" formControlName="orden"
+                 placeholder="Si lo dejas vacío, va al final" />
+        </div>
+      }
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" type="button" (click)="closed.emit()">Cancelar</button>
+      <button class="btn btn-teal btn-sm" type="submit" [disabled]="isSaving()">
+        @if (isSaving()) {
+          <span class="ts-spinner" aria-hidden="true"></span>
+        } @else {
+          <i class="ti ti-check" aria-hidden="true"></i>
+        }
+        {{ isEdit() ? 'Guardar cambios' : 'Registrar' }}
+      </button>
+    </div>
+  </form>
+</app-modal-shell>

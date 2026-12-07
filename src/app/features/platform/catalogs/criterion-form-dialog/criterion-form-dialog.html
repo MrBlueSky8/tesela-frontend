@@ -1,0 +1,153 @@
+<app-modal-shell
+  [title]="isEdit() ? 'Editar criterio de accesibilidad' : 'Nuevo criterio de accesibilidad'"
+  icon="checklist"
+  size="wide"
+  (closed)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="modal-body">
+      @if (error(); as message) {
+        <p class="alert alert-error cfd__alert" role="alert">
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span>{{ message }}</span>
+        </p>
+      }
+
+      <div class="cfd__grid">
+        <div class="fg">
+          <label class="fl" for="cfd-orden">Orden en el checklist</label>
+          <input class="fi" id="cfd-orden" type="number" min="1" max="9999" formControlName="orden"
+                 [class.invalid]="fieldError('orden')" />
+          @if (fieldError('orden'); as message) {
+            <span class="fi-err">{{ message }}</span>
+          }
+        </div>
+        <div class="fg">
+          <label class="fl" for="cfd-elemento">Tipo de elemento</label>
+          <select class="fsel" id="cfd-elemento" formControlName="tipoElementoPublicId"
+                  [class.invalid]="fieldError('tipoElementoPublicId')">
+            <option value="" disabled>Selecciona un elemento</option>
+            @for (tipo of elementOptions(); track tipo.publicId) {
+              <option [value]="tipo.publicId">{{ tipo.nombre }}{{ tipo.activo ? '' : ' (desactivado)' }}</option>
+            }
+          </select>
+          @if (fieldError('tipoElementoPublicId'); as message) {
+            <span class="fi-err">{{ message }}</span>
+          }
+        </div>
+        <div class="fg">
+          <label class="fl" for="cfd-norma">Norma</label>
+          <input class="fi" id="cfd-norma" type="text" maxlength="50" formControlName="norma"
+                 [class.invalid]="fieldError('norma')" />
+        </div>
+        <div class="fg">
+          <label class="fl" for="cfd-ref">Referencia normativa</label>
+          <input class="fi" id="cfd-ref" type="text" maxlength="150" placeholder="Ej.: Art. 4b"
+                 formControlName="referenciaNormativa" [class.invalid]="fieldError('referenciaNormativa')" />
+        </div>
+        <div class="fg">
+          <label class="fl" for="cfd-tipo">Tipo de verificación</label>
+          <select class="fsel" id="cfd-tipo" formControlName="tipoVerificacion">
+            @for (opcion of verificationOptions; track opcion[0]) {
+              <option [value]="opcion[0]">{{ opcion[1] }}</option>
+            }
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl" for="cfd-crit">Criticidad (urgencia del ajuste)</label>
+          <select class="fsel" id="cfd-crit" formControlName="criticidad">
+            @for (opcion of criticalityOptions; track opcion[0]) {
+              <option [value]="opcion[0]">{{ opcion[1] }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="cfd__measure">
+        <legend class="fl">
+          Medida
+          @if (!isMeasurement()) {
+            <span class="opt">opcional</span>
+          }
+        </legend>
+        <div class="cfd__grid cfd__grid--4">
+          <div class="fg">
+            <label class="fl" for="cfd-dim">Dimensión</label>
+            <input class="fi" id="cfd-dim" type="text" maxlength="100" placeholder="Ej.: Ancho libre"
+                   formControlName="dimensionMedida" />
+          </div>
+          <div class="fg">
+            <label class="fl" for="cfd-unidad">Unidad</label>
+            <input class="fi" id="cfd-unidad" type="text" maxlength="20" placeholder="Ej.: m"
+                   formControlName="unidadMedida" />
+          </div>
+          <div class="fg">
+            <label class="fl" for="cfd-min">Mínimo</label>
+            <input class="fi" id="cfd-min" type="text" inputmode="decimal" placeholder="Ej.: 0.900"
+                   formControlName="valorMinimo" />
+          </div>
+          <div class="fg">
+            <label class="fl" for="cfd-max">Máximo</label>
+            <input class="fi" id="cfd-max" type="text" inputmode="decimal" placeholder="Ej.: 1.200"
+                   formControlName="valorMaximo" />
+          </div>
+        </div>
+        @if (isMeasurement()) {
+          <span class="fi-hint">Una medición necesita dimensión, unidad y al menos un límite. Los límites incluyen el valor.</span>
+        }
+      </fieldset>
+
+      <div class="fg">
+        <label class="fl" for="cfd-ind">Indicador (lo que debe cumplirse)</label>
+        <textarea class="fi" id="cfd-ind" rows="2" maxlength="2000" formControlName="indicador"
+                  [class.invalid]="fieldError('indicador')"></textarea>
+      </div>
+      <div class="fg">
+        <label class="fl" for="cfd-instr">Instrucción para el evaluador</label>
+        <textarea class="fi" id="cfd-instr" rows="2" maxlength="2000" formControlName="instruccion"
+                  [class.invalid]="fieldError('instruccion')"></textarea>
+      </div>
+      <div class="fg">
+        <label class="fl" for="cfd-barrera">Barrera (cuando no cumple)</label>
+        <textarea class="fi" id="cfd-barrera" rows="2" maxlength="2000" formControlName="barreraDescripcion"
+                  [class.invalid]="fieldError('barreraDescripcion')"></textarea>
+      </div>
+      <div class="cfd__grid">
+        <div class="fg">
+          <label class="fl" for="cfd-sol">Solución recomendada</label>
+          <textarea class="fi" id="cfd-sol" rows="2" maxlength="2000" formControlName="solucionRecomendada"
+                    [class.invalid]="fieldError('solucionRecomendada')"></textarea>
+        </div>
+        <div class="fg">
+          <label class="fl" for="cfd-alt">Solución alternativa <span class="opt">opcional</span></label>
+          <textarea class="fi" id="cfd-alt" rows="2" maxlength="2000" formControlName="solucionAlternativa"></textarea>
+        </div>
+      </div>
+
+      <fieldset class="cfd__profiles">
+        <legend class="fl">Perfiles afectados por el incumplimiento</legend>
+        <div class="cfd__profile-list">
+          @for (perfil of profiles(); track perfil.publicId) {
+            <label class="chk-lbl">
+              <input class="chk-inp" type="checkbox" [checked]="isProfileSelected(perfil.publicId)"
+                     (change)="toggleProfile(perfil.publicId)" />
+              <span>{{ perfil.nombre }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" type="button" (click)="closed.emit()">Cancelar</button>
+      <button class="btn btn-teal btn-sm" type="submit" [disabled]="isSaving()">
+        @if (isSaving()) {
+          <span class="ts-spinner" aria-hidden="true"></span>
+        } @else {
+          <i class="ti ti-check" aria-hidden="true"></i>
+        }
+        {{ isEdit() ? 'Guardar cambios' : 'Registrar criterio' }}
+      </button>
+    </div>
+  </form>
+</app-modal-shell>
