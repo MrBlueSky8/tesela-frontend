@@ -1,0 +1,125 @@
+<div class="ph-row">
+  <div>
+    <div class="ph-t">{{ modo === 'PERSONA' ? 'Planes por persona' : 'Planes por puesto' }}</div>
+    <div class="ph-s">
+      @if (modo === 'PERSONA') {
+        Ajustes que necesita una persona evaluada para trabajar en los espacios de una sede.
+      } @else {
+        Ajustes para que un puesto quede listo para un perfil de discapacidad compatible.
+      }
+    </div>
+  </div>
+
+  <a class="btn btn-teal btn-sm" routerLink="../nuevo" [queryParams]="{ modo }">
+    <i class="ti ti-plus" aria-hidden="true"></i>
+    Nuevo plan
+  </a>
+</div>
+
+@if (isLoading()) {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando planes...
+  </div>
+} @else if (loadError(); as error) {
+  <div class="alert alert-error pp__alert" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ error }}</span>
+    <button class="btn btn-outline btn-sm pp__retry" type="button" (click)="load()">Reintentar</button>
+  </div>
+} @else {
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-val">{{ stats().enCurso }}</div>
+      <div class="stat-lbl">Planes en curso</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">{{ stats().borradores }}</div>
+      <div class="stat-lbl">Borradores</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">{{ stats().abiertas }}</div>
+      <div class="stat-lbl">Barreras abiertas</div>
+    </div>
+  </div>
+
+  @if (plans().length === 0) {
+    <div class="empty-state">
+      <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+      <p>
+        Aún no hay planes {{ modo === 'PERSONA' ? 'por persona' : 'por puesto' }} en tus sedes.<br />
+        Crea uno para reunir las barreras que hay que resolver.
+      </p>
+      <a class="btn btn-teal" routerLink="../nuevo" [queryParams]="{ modo }">
+        <i class="ti ti-plus" aria-hidden="true"></i>
+        Nuevo plan
+      </a>
+    </div>
+  } @else {
+    <div class="search-row pp__toolbar">
+      <div class="search-wrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          class="search-inp"
+          type="search"
+          placeholder="Buscar por plan, persona, puesto o sede..."
+          aria-label="Buscar plan"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </div>
+      <select class="fsel pp__filter" aria-label="Filtrar por estado" [value]="statusFilter()" (change)="onFilter($event)">
+        <option value="">Todos los estados</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </div>
+
+    <p class="pp__count" role="status">
+      {{ filtered().length }} {{ filtered().length === 1 ? 'plan' : 'planes' }}
+    </p>
+
+    @if (filtered().length === 0) {
+      <div class="empty-state">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <p>Ningún plan coincide con la búsqueda.</p>
+      </div>
+    } @else {
+      <div class="list-tbl">
+        <div class="list-hdr pp__grid" aria-hidden="true">
+          <span>Plan</span>
+          <span>Sede</span>
+          <span>Estado</span>
+          <span>Avance</span>
+          <span>Actualizado</span>
+          <span></span>
+        </div>
+        <ul class="pp__list">
+          @for (plan of filtered(); track plan.publicId) {
+            <li>
+              <a class="list-row pp__grid pp__row" [routerLink]="['../planes', plan.publicId]">
+                <span class="pp__identity">
+                  <span class="cell-name">{{ plan.nombre }}</span>
+                  <span class="cell-sub">{{ subject(plan) }}</span>
+                </span>
+                <span class="cell-meta">{{ plan.sede.nombre }}</span>
+                <span>
+                  <span class="bdg" [class]="statusBadges[plan.estado]">{{ statusLabels[plan.estado] }}</span>
+                </span>
+                <span class="pp__identity">
+                  <span class="cell-name">{{ formatCumplimiento(plan.cumplimiento) }}</span>
+                  <span class="cell-sub">
+                    {{ plan.barrerasAbiertas }} {{ plan.barrerasAbiertas === 1 ? 'barrera abierta' : 'barreras abiertas' }}
+                  </span>
+                </span>
+                <span class="cell-meta">{{ plan.fechaActualizacion | date: 'dd/MM/yyyy' }}</span>
+                <span class="pp__chevron" aria-hidden="true"><i class="ti ti-chevron-right"></i></span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+}

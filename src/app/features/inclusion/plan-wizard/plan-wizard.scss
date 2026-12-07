@@ -1,0 +1,137 @@
+.pw__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--ts-text-3);
+}
+
+.pw__step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pw__num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ts-border);
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.pw__step--done .pw__num {
+  border-color: var(--ts-green);
+  color: var(--ts-green-dark);
+}
+
+.pw__step--current {
+  color: var(--ts-text);
+  font-weight: 600;
+}
+
+.pw__step--current .pw__num {
+  border-color: var(--ts-green);
+  background: var(--ts-green);
+  color: #fff;
+}
+
+.pw__card {
+  max-width: 820px;
+}
+
+.pw__title {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.pw__modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.pw__mode {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw__mode span {
+  font-size: 12px;
+  color: var(--ts-text-2);
+}
+
+.pw__mode--on,
+.pw__option--on {
+  border-color: var(--ts-green);
+  box-shadow: inset 0 0 0 1px var(--ts-green);
+}
+
+.pw__mode:focus-visible {
+  outline: 2px solid var(--ts-green);
+  outline-offset: 2px;
+}
+
+.pw__profiles,
+.pw__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.pw__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.pw__option {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 150px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pw__option-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pw__summary {
+  margin: 8px 0 10px;
+}
+
+.pw__error {
+  display: block;
+  margin-top: 10px;
+}
+
+.pw__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}

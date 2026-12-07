@@ -1,0 +1,161 @@
+/**
+ * Planes de ajustes del Modulo 3 (S2, Hito 6). Espejo de los DTO de
+ * plan/dto en TeselaBackend.
+ */
+
+export type PlanMode = 'PERSONA' | 'PUESTO';
+export type PlanStatus = 'BORRADOR' | 'ACTIVO' | 'PAUSADO' | 'COMPLETADO' | 'ARCHIVADO';
+export type BarrierStatus = 'PENDIENTE' | 'EN_PROCESO' | 'IMPLEMENTADO' | 'DESCARTADO';
+export type BarrierPriority = 'ALTA' | 'NORMAL';
+export type DiscardReason = 'BARRERA_RESUELTA' | 'REEVALUADA' | 'ESPACIO_RETIRADO' | 'MANUAL';
+export type Habilitacion = 'HOY' | 'CON_CAMBIOS' | 'NO' | 'SIN_CRUCE';
+export type SpaceSituation = 'SIN_EVALUAR' | 'CON_BARRERAS' | 'SIN_BARRERAS';
+
+/** Referencia a otra entidad: id publico y nombre visible. */
+export interface PlanRef {
+  publicId: string;
+  nombre: string;
+}
+
+export interface PlanSummary {
+  publicId: string;
+  nombre: string;
+  modo: PlanMode;
+  estado: PlanStatus;
+  postulante: PlanRef | null;
+  puesto: PlanRef | null;
+  perfiles: string[];
+  sede: PlanRef;
+  barrerasAbiertas: number;
+  barrerasTotal: number;
+  /** Porcentaje con un decimal; null si no hay barreras aplicables. */
+  cumplimiento: number | null;
+  fechaCreacion: string;
+  fechaActualizacion: string;
+}
+
+export interface PlanIndicators {
+  cumplimiento: number | null;
+  abiertas: number;
+  total: number;
+  habilitacion: Habilitacion;
+}
+
+export interface PlanSpace {
+  publicId: string;
+  nombre: string;
+  tipo: string;
+  evaluado: boolean;
+}
+
+export interface PlanBarrier {
+  publicId: string;
+  espacioPublicId: string;
+  espacioNombre: string;
+  elemento: string;
+  criterioOrden: number;
+  referenciaNormativa: string;
+  indicador: string;
+  barrera: string;
+  solucionRecomendada: string;
+  solucionAlternativa: string | null;
+  urgencia: string;
+  correctibilidad: string | null;
+  prioridad: BarrierPriority | null;
+  estado: BarrierStatus;
+  motivoDescarte: DiscardReason | null;
+  responsable: PlanRef | null;
+  fechaLimite: string | null;
+  fechaImplementacion: string | null;
+  solucionParcial: boolean;
+  observaciones: string | null;
+}
+
+export interface PlanDetail {
+  publicId: string;
+  nombre: string;
+  modo: PlanMode;
+  estado: PlanStatus;
+  postulante: PlanRef | null;
+  puesto: PlanRef | null;
+  perfiles: PlanRef[];
+  sede: PlanRef;
+  evaluador: PlanRef;
+  indicadores: PlanIndicators;
+  espacios: PlanSpace[];
+  barreras: PlanBarrier[];
+  fechaCreacion: string;
+  fechaActualizacion: string;
+}
+
+export interface CreatePersonPlanRequest {
+  nombre: string;
+  postulantePublicId: string;
+  puestoEvaluacionPublicId: string | null;
+  sedePublicId: string;
+  sedeEvaluadorPublicId: string | null;
+  espacioPublicIds: string[];
+}
+
+export interface CreatePositionPlanRequest {
+  nombre: string;
+  puestoEvaluacionPublicId: string;
+  perfilPublicId: string;
+  sedePublicId: string;
+  sedeEvaluadorPublicId: string | null;
+  espacioPublicIds: string[];
+}
+
+// --- opciones del asistente ---------------------------------------------------
+
+export interface ProfileOption {
+  publicId: string;
+  nombre: string;
+  orden: number;
+}
+
+export interface ApplicantOption {
+  publicId: string;
+  nombre: string;
+  documento: string;
+  perfiles: ProfileOption[];
+}
+
+export interface PositionOption {
+  evaluacionPublicId: string;
+  puestoPublicId: string;
+  puesto: string;
+}
+
+export interface CompatibleProfileOption {
+  publicId: string;
+  nombre: string;
+  orden: number;
+  categoria: string;
+  categoriaEtiqueta: string;
+  resultado: number;
+}
+
+export interface SiteOption {
+  publicId: string;
+  nombre: string;
+  ciudad: string | null;
+}
+
+export interface EvaluatorOption {
+  publicId: string;
+  nombre: string;
+  email: string;
+  /** Es la asignacion del usuario que consulta. */
+  propio: boolean;
+}
+
+export interface SpaceOption {
+  publicId: string;
+  nombre: string;
+  tipo: string;
+  situacion: SpaceSituation;
+  barreras: number;
+  barrerasAlta: number;
+  fechaEvaluacion: string | null;
+}

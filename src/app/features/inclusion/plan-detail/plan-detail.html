@@ -1,0 +1,156 @@
+@if (isLoading()) {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando plan...
+  </div>
+} @else if (loadError(); as error) {
+  <div class="alert alert-error pd__alert" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ error }}</span>
+    <button class="btn btn-outline btn-sm pd__retry" type="button" (click)="load()">Reintentar</button>
+  </div>
+} @else if (plan(); as current) {
+  <div class="ph-row">
+    <div>
+      <div class="ph-t">
+        {{ current.nombre }}
+        <span class="bdg" [class]="statusBadges[current.estado]">{{ statusLabels[current.estado] }}</span>
+      </div>
+      <div class="ph-s">{{ modeLabels[current.modo] }} · {{ current.sede.nombre }}</div>
+    </div>
+    <a class="btn btn-outline btn-sm" [routerLink]="listPath(current)">
+      <i class="ti ti-arrow-left" aria-hidden="true"></i>
+      Volver a los planes
+    </a>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-val">{{ formatCumplimiento(current.indicadores.cumplimiento) }}</div>
+      <div class="stat-lbl">Cumplimiento</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">{{ current.indicadores.abiertas }}</div>
+      <div class="stat-lbl">Barreras abiertas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">{{ current.indicadores.total }}</div>
+      <div class="stat-lbl">Barreras en total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val pd__hab">
+        <span class="bdg" [class]="habilitacionBadges[current.indicadores.habilitacion]">
+          {{ habilitacionLabels[current.indicadores.habilitacion] }}
+        </span>
+      </div>
+      <div class="stat-lbl">Habilitación</div>
+    </div>
+  </div>
+
+  <section class="det-card pd__card" aria-label="Datos del plan">
+    <div class="det-grid">
+      @if (current.modo === 'PERSONA') {
+        <div>
+          <div class="det-lbl">Persona</div>
+          <div class="det-val">{{ current.postulante?.nombre }}</div>
+        </div>
+        <div>
+          <div class="det-lbl">Puesto objetivo</div>
+          <div class="det-val" [class.empty]="!current.puesto">{{ current.puesto?.nombre ?? 'Sin puesto objetivo' }}</div>
+        </div>
+      } @else {
+        <div>
+          <div class="det-lbl">Puesto</div>
+          <div class="det-val">{{ current.puesto?.nombre }}</div>
+        </div>
+      }
+      <div>
+        <div class="det-lbl">{{ current.perfiles.length === 1 ? 'Perfil' : 'Perfiles' }}</div>
+        <div class="det-val pd__tags">
+          @for (perfil of current.perfiles; track perfil.publicId) {
+            <span class="bdg bdg-blue">{{ perfil.nombre }}</span>
+          }
+        </div>
+      </div>
+      <div>
+        <div class="det-lbl">A cargo</div>
+        <div class="det-val">{{ current.evaluador.nombre }}</div>
+      </div>
+      <div>
+        <div class="det-lbl">Creado</div>
+        <div class="det-val">{{ current.fechaCreacion | date: 'dd/MM/yyyy' }}</div>
+      </div>
+    </div>
+  </section>
+
+  @if (groups().length === 0) {
+    <div class="empty-state">
+      <i class="ti ti-building" aria-hidden="true"></i>
+      <p>El plan aún no tiene espacios.</p>
+    </div>
+  }
+
+  @for (group of groups(); track group.space.publicId) {
+    <section class="pd__space" [attr.aria-label]="group.space.nombre">
+      <h2 class="pd__space-title">
+        {{ group.space.nombre }}
+        @if (group.space.tipo) {
+          <span class="cell-sub">{{ group.space.tipo }}</span>
+        }
+        @if (!group.space.evaluado) {
+          <span class="bdg bdg-gray">Pendiente de evaluar</span>
+        }
+      </h2>
+
+      @if (group.barriers.length === 0) {
+        <p class="cell-meta pd__none">
+          {{ group.space.evaluado ? 'Sin barreras para los perfiles del plan.' : 'Sus barreras entrarán al plan cuando se publique su evaluación.' }}
+        </p>
+      } @else {
+        <div class="list-tbl">
+          <div class="list-hdr pd__grid" aria-hidden="true">
+            <span>Barrera</span>
+            <span>Urgencia</span>
+            <span>Prioridad</span>
+            <span>Estado</span>
+            <span>Responsable</span>
+          </div>
+          <ul class="pd__list">
+            @for (barrier of group.barriers; track barrier.publicId) {
+              <li class="list-row pd__grid" [class.pd__row--off]="barrier.estado === 'DESCARTADO'">
+                <span class="pd__identity">
+                  <span class="cell-name">{{ barrier.elemento }} · {{ barrier.barrera }}</span>
+                  <span class="cell-sub">
+                    Criterio {{ barrier.criterioOrden }} · {{ barrier.referenciaNormativa }}
+                    @if (barrier.correctibilidad) {
+                      · {{ correctibilityLabels[barrier.correctibilidad] ?? barrier.correctibilidad }}
+                    }
+                  </span>
+                  <span class="cell-sub">Solución: {{ barrier.solucionRecomendada }}</span>
+                </span>
+                <span>
+                  <span class="bdg" [class]="barrier.urgencia === 'ALTA' ? 'bdg-red' : 'bdg-amber'">
+                    {{ barrier.urgencia === 'ALTA' ? 'Alta' : 'Media' }}
+                  </span>
+                </span>
+                <span class="cell-meta">{{ barrier.prioridad ? priorityLabels[barrier.prioridad] : '—' }}</span>
+                <span class="pd__identity">
+                  <span class="bdg" [class]="barrierBadges[barrier.estado]">{{ barrierLabels[barrier.estado] }}</span>
+                  @if (barrier.motivoDescarte) {
+                    <span class="cell-sub">{{ discardLabels[barrier.motivoDescarte] }}</span>
+                  }
+                </span>
+                <span class="pd__identity">
+                  <span class="cell-meta">{{ barrier.responsable?.nombre ?? 'Sin responsable' }}</span>
+                  @if (barrier.fechaLimite) {
+                    <span class="cell-sub">Hasta {{ barrier.fechaLimite | date: 'dd/MM/yyyy' }}</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  }
+}

@@ -348,14 +348,35 @@ export const routes: Routes = [
             },
           },
           {
+            // Modulo 3 (Hito 6). Carga diferida para no engordar el bundle inicial.
             path: 'inclusion',
-            component: PlaceholderPage,
-            data: {
-              breadcrumb: 'Inclusión',
-              title: 'Inclusión',
-              description: 'Módulo 3: cultura inclusiva de la organización.',
-              privileges: ['AJUSTES_RAZONABLES'],
-            },
+            loadComponent: () =>
+              import('./features/inclusion/inclusion-shell/inclusion-shell').then((m) => m.InclusionShell),
+            data: { breadcrumb: 'Inclusión', privileges: ['AJUSTES_RAZONABLES'] },
+            children: [
+              { path: '', redirectTo: 'personas', pathMatch: 'full' },
+              {
+                path: 'personas',
+                loadComponent: () => import('./features/inclusion/plans-page/plans-page').then((m) => m.PlansPage),
+                data: { breadcrumb: 'Planes por persona', modo: 'PERSONA' },
+              },
+              {
+                path: 'puestos',
+                loadComponent: () => import('./features/inclusion/plans-page/plans-page').then((m) => m.PlansPage),
+                data: { breadcrumb: 'Planes por puesto', modo: 'PUESTO' },
+              },
+              {
+                path: 'nuevo',
+                loadComponent: () => import('./features/inclusion/plan-wizard/plan-wizard').then((m) => m.PlanWizard),
+                data: { breadcrumb: 'Nuevo plan' },
+              },
+              {
+                path: 'planes/:planPublicId',
+                loadComponent: () =>
+                  import('./features/inclusion/plan-detail/plan-detail').then((m) => m.PlanDetailPage),
+                data: { breadcrumb: 'Plan' },
+              },
+            ],
           },
         ],
       },

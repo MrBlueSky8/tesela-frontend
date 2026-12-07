@@ -1,0 +1,63 @@
+.pd__alert {
+  margin-bottom: 14px;
+}
+
+.pd__retry {
+  margin-left: auto;
+}
+
+.pd__card {
+  margin-bottom: 18px;
+}
+
+.pd__hab {
+  font-size: 13px;
+}
+
+.pd__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pd__space {
+  margin-bottom: 18px;
+}
+
+.pd__space-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.pd__none {
+  margin: 0;
+}
+
+.pd__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd__list li:last-child {
+  border-bottom: none;
+}
+
+.pd__grid {
+  grid-template-columns: minmax(0, 3fr) 80px 80px 140px minmax(0, 1fr);
+}
+
+.pd__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pd__row--off {
+  opacity: 0.6;
+}

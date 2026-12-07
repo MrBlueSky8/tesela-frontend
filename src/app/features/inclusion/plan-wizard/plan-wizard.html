@@ -1,0 +1,349 @@
+<div class="ph-row">
+  <div>
+    <div class="ph-t">Nuevo plan de ajustes</div>
+    <div class="ph-s">Reúne las barreras de los espacios de una sede que afectan a una persona o a un perfil.</div>
+  </div>
+</div>
+
+<ol class="pw__steps" aria-label="Pasos del asistente">
+  @for (label of steps; track label; let i = $index) {
+    <li
+      class="pw__step"
+      [class.pw__step--done]="i < step()"
+      [class.pw__step--current]="i === step()"
+      [attr.aria-current]="i === step() ? 'step' : null"
+    >
+      <span class="pw__num">{{ i + 1 }}</span>
+      <span>{{ label }}</span>
+    </li>
+  }
+</ol>
+
+<section class="det-card pw__card" [attr.aria-label]="steps[step()]">
+  @if (optionError(); as message) {
+    <p class="alert alert-error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+      <span>{{ message }}</span>
+    </p>
+  }
+
+  @switch (step()) {
+    @case (0) {
+      <h2 class="pw__title">¿Para quién es el plan?</h2>
+      <div class="pw__modes" role="radiogroup" aria-label="Modo del plan">
+        <button
+          type="button"
+          class="pw__mode"
+          role="radio"
+          [attr.aria-checked]="state().modo === 'PERSONA'"
+          [class.pw__mode--on]="state().modo === 'PERSONA'"
+          (click)="chooseMode('PERSONA')"
+        >
+          <i class="ti ti-user" aria-hidden="true"></i>
+          <strong>Por persona</strong>
+          <span>Una persona evaluada en el Módulo 1 y, si quieres, el puesto al que postula.</span>
+        </button>
+        <button
+          type="button"
+          class="pw__mode"
+          role="radio"
+          [attr.aria-checked]="state().modo === 'PUESTO'"
+          [class.pw__mode--on]="state().modo === 'PUESTO'"
+          (click)="chooseMode('PUESTO')"
+        >
+          <i class="ti ti-briefcase" aria-hidden="true"></i>
+          <strong>Por puesto</strong>
+          <span>Un puesto evaluado y un perfil de discapacidad compatible con él.</span>
+        </button>
+      </div>
+    }
+
+    @case (1) {
+      @if (state().modo === 'PERSONA') {
+        <h2 class="pw__title">Persona</h2>
+        @if (applicants() === null) {
+          <div class="ts-loading" role="status"><span class="ts-spinner" aria-hidden="true"></span> Cargando personas...</div>
+        } @else if (applicants()!.length === 0) {
+          <div class="empty-state">
+            <i class="ti ti-users" aria-hidden="true"></i>
+            <p>No hay personas con evaluación vigente en esta empresa. Evalúalas primero en el Módulo 1.</p>
+          </div>
+        } @else {
+          <div class="fg">
+            <label class="fl" for="pw-persona">Persona evaluada</label>
+            <select class="fsel" id="pw-persona" [value]="state().postulante ?? ''" (change)="onApplicant($event)">
+              <option value="">Elige una persona</option>
+              @for (person of applicants(); track person.publicId) {
+                <option [value]="person.publicId">{{ person.nombre }} · {{ person.documento }}</option>
+              }
+            </select>
+          </div>
+          @if (selectedApplicant(); as person) {
+            <div class="pw__profiles">
+              @for (perfil of person.perfiles; track perfil.publicId) {
+                <span class="bdg bdg-blue">{{ perfil.nombre }}</span>
+              } @empty {
+                <span class="bdg bdg-amber">Sin perfiles de discapacidad registrados</span>
+              }
+            </div>
+          }
+          <div class="fg">
+            <label class="fl" for="pw-objetivo">Puesto objetivo <span class="opt">opcional</span></label>
+            <select class="fsel" id="pw-objetivo" [value]="state().puestoObjetivo ?? ''" (change)="onTargetPosition($event)">
+              <option value="">Sin puesto objetivo</option>
+              @for (position of positions() ?? []; track position.evaluacionPublicId) {
+                <option [value]="position.evaluacionPublicId">{{ position.puesto }}</option>
+              }
+            </select>
+            <span class="fi-hint">Con un puesto, la habilitación también considera el cruce de la persona con él.</span>
+          </div>
+        }
+      } @else {
+        <h2 class="pw__title">Puesto y perfil</h2>
+        @if (positions() === null) {
+          <div class="ts-loading" role="status"><span class="ts-spinner" aria-hidden="true"></span> Cargando puestos...</div>
+        } @else if (positions()!.length === 0) {
+          <div class="empty-state">
+            <i class="ti ti-briefcase" aria-hidden="true"></i>
+            <p>No hay puestos con evaluación vigente. Evalúalos primero en el Módulo 1.</p>
+          </div>
+        } @else {
+          <div class="fg">
+            <label class="fl" for="pw-puesto">Puesto evaluado</label>
+            <select class="fsel" id="pw-puesto" [value]="state().puesto ?? ''" (change)="onPosition($event)">
+              <option value="">Elige un puesto</option>
+              @for (position of positions(); track position.evaluacionPublicId) {
+                <option [value]="position.evaluacionPublicId">{{ position.puesto }}</option>
+              }
+            </select>
+          </div>
+          @if (state().puesto) {
+            @if (profiles() === null) {
+              <div class="ts-loading" role="status"><span class="ts-spinner" aria-hidden="true"></span> Cargando perfiles...</div>
+            } @else if (profiles()!.length === 0) {
+              <p class="alert alert-amber" role="status">
+                <i class="ti ti-info-circle" aria-hidden="true"></i>
+                <span>Ningún perfil tiene un cruce vigente compatible con este puesto.</span>
+              </p>
+            } @else {
+              <div class="fl">Perfil compatible</div>
+              <ul class="pw__list" role="radiogroup" aria-label="Perfil compatible">
+                @for (profile of profiles(); track profile.publicId) {
+                  <li>
+                    <label class="pw__option" [class.pw__option--on]="state().perfil === profile.publicId">
+                      <input
+                        type="radio"
+                        name="pw-perfil"
+                        [checked]="state().perfil === profile.publicId"
+                        (change)="chooseProfile(profile.publicId)"
+                      />
+                      <span class="pw__option-main">{{ profile.nombre }}</span>
+                      <span class="bdg bdg-green">{{ profile.categoriaEtiqueta }}</span>
+                      <span class="cell-meta">{{ profile.resultado }} / 100</span>
+                    </label>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        }
+      }
+    }
+
+    @case (2) {
+      <h2 class="pw__title">Sede</h2>
+      @if (sites() === null) {
+        <div class="ts-loading" role="status"><span class="ts-spinner" aria-hidden="true"></span> Cargando sedes...</div>
+      } @else if (sites()!.length === 0) {
+        <div class="empty-state">
+          <i class="ti ti-map-pin" aria-hidden="true"></i>
+          <p>No tienes sedes asignadas. Pide a un administrador que te asigne una.</p>
+        </div>
+      } @else {
+        <div class="fg">
+          <label class="fl" for="pw-sede">Sede</label>
+          <select class="fsel" id="pw-sede" [value]="state().sede ?? ''" (change)="onSite($event)">
+            <option value="">Elige una sede</option>
+            @for (site of sites(); track site.publicId) {
+              <option [value]="site.publicId">{{ site.nombre }}{{ site.ciudad ? ' · ' + site.ciudad : '' }}</option>
+            }
+          </select>
+        </div>
+        @if (state().sede && evaluators(); as list) {
+          @if (state().requiereEvaluador) {
+            @if (list.length === 0) {
+              <p class="alert alert-amber" role="status">
+                <i class="ti ti-info-circle" aria-hidden="true"></i>
+                <span>La sede no tiene evaluadores asignados. Asigna uno desde Sedes antes de crear el plan.</span>
+              </p>
+            } @else {
+              <div class="fg">
+                <label class="fl" for="pw-evaluador">Evaluador a cargo del plan</label>
+                <select class="fsel" id="pw-evaluador" [value]="state().evaluador ?? ''" (change)="onEvaluator($event)">
+                  <option value="">Elige un evaluador</option>
+                  @for (evaluator of list; track evaluator.publicId) {
+                    <option [value]="evaluator.publicId">{{ evaluator.nombre }} · {{ evaluator.email }}</option>
+                  }
+                </select>
+                <span class="fi-hint">No tienes asignación en esta sede: el plan queda a cargo de quien elijas.</span>
+              </div>
+            }
+          } @else {
+            <p class="fi-hint">El plan quedará a tu cargo como evaluador de la sede.</p>
+          }
+        }
+      }
+    }
+
+    @case (3) {
+      <h2 class="pw__title">Espacios que usará {{ state().modo === 'PERSONA' ? 'la persona' : 'el puesto' }}</h2>
+      @if (spaces() === null) {
+        <div class="ts-loading" role="status"><span class="ts-spinner" aria-hidden="true"></span> Cargando espacios...</div>
+      } @else if (spaces()!.length === 0) {
+        <div class="empty-state">
+          <i class="ti ti-building" aria-hidden="true"></i>
+          <p>
+            La sede aún no tiene espacios registrados en el Módulo 2.<br />
+            Puedes crear el plan sin espacios y agregarlos después.
+          </p>
+        </div>
+      } @else {
+        <div class="pw__bulk">
+          <button class="btn btn-ghost btn-sm" type="button" (click)="selectAllSpaces(true)">Elegir todos</button>
+          <button class="btn btn-ghost btn-sm" type="button" (click)="selectAllSpaces(false)">Quitar todos</button>
+        </div>
+        <ul class="pw__list">
+          @for (space of spaces(); track space.publicId) {
+            <li>
+              <label class="pw__option" [class.pw__option--on]="isSpaceChosen(space.publicId)">
+                <input type="checkbox" [checked]="isSpaceChosen(space.publicId)" (change)="toggleSpace(space.publicId)" />
+                <span class="pw__option-main">
+                  {{ space.nombre }}
+                  <span class="cell-sub">{{ space.tipo }}</span>
+                </span>
+                <span class="bdg" [class]="situationBadges[space.situacion]">{{ situationLabels[space.situacion] }}</span>
+                <span class="cell-meta">
+                  @if (space.situacion === 'CON_BARRERAS') {
+                    {{ space.barreras }} {{ space.barreras === 1 ? 'barrera' : 'barreras' }}
+                    @if (space.barrerasAlta > 0) {
+                      · {{ space.barrerasAlta }} urgentes
+                    }
+                  }
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+        <p class="fi-hint">
+          Los espacios pendientes de evaluar se pueden incluir: sus barreras entran al plan cuando se publique su
+          evaluación.
+        </p>
+      }
+    }
+
+    @case (4) {
+      <h2 class="pw__title">Datos del plan</h2>
+      <div class="fg">
+        <label class="fl" for="pw-nombre">Nombre del plan</label>
+        <input
+          class="fi"
+          id="pw-nombre"
+          type="text"
+          autocomplete="off"
+          [attr.maxlength]="nameMax"
+          [value]="state().nombre"
+          (input)="onName($event)"
+        />
+      </div>
+
+      <div class="det-grid pw__summary">
+        <div>
+          <div class="det-lbl">Modo</div>
+          <div class="det-val">{{ modeLabels[state().modo!] }}</div>
+        </div>
+        @if (state().modo === 'PERSONA') {
+          <div>
+            <div class="det-lbl">Persona</div>
+            <div class="det-val">{{ selectedApplicant()?.nombre }}</div>
+          </div>
+          <div>
+            <div class="det-lbl">Puesto objetivo</div>
+            <div class="det-val" [class.empty]="!selectedPosition()">{{ selectedPosition()?.puesto ?? 'Sin puesto objetivo' }}</div>
+          </div>
+        } @else {
+          <div>
+            <div class="det-lbl">Puesto</div>
+            <div class="det-val">{{ selectedPosition()?.puesto }}</div>
+          </div>
+          <div>
+            <div class="det-lbl">Perfil</div>
+            <div class="det-val">{{ selectedProfile()?.nombre }}</div>
+          </div>
+        }
+        <div>
+          <div class="det-lbl">Sede</div>
+          <div class="det-val">{{ selectedSite()?.nombre }}</div>
+        </div>
+        <div>
+          <div class="det-lbl">A cargo</div>
+          <div class="det-val">{{ selectedEvaluator()?.nombre ?? 'Tú' }}</div>
+        </div>
+        <div>
+          <div class="det-lbl">Espacios</div>
+          <div class="det-val">{{ state().espacios.length }}</div>
+        </div>
+        <div>
+          <div class="det-lbl">Barreras que entran al plan</div>
+          <div class="det-val">
+            {{ barrierTotals().barreras }}
+            @if (barrierTotals().alta > 0) {
+              <span class="cell-sub">({{ barrierTotals().alta }} de urgencia alta)</span>
+            }
+          </div>
+        </div>
+      </div>
+      <p class="fi-hint">
+        El plan se guarda como borrador. La prioridad, el responsable y la fecha límite de cada barrera se ajustan en el
+        detalle del plan.
+      </p>
+
+      @if (saveError(); as message) {
+        <p class="alert alert-error" role="alert">
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span>{{ message }}</span>
+        </p>
+      }
+    }
+  }
+
+  @if (attempted() && currentError(); as message) {
+    <p class="fi-err pw__error" role="alert">{{ message }}</p>
+  }
+
+  <div class="pw__foot">
+    @if (step() === 0) {
+      <a class="btn btn-outline btn-sm" routerLink="../personas">Cancelar</a>
+    } @else {
+      <button class="btn btn-outline btn-sm" type="button" (click)="back()" [disabled]="saving()">
+        <i class="ti ti-arrow-left" aria-hidden="true"></i>
+        Atrás
+      </button>
+    }
+    @if (step() < steps.length - 1) {
+      <button class="btn btn-teal btn-sm" type="button" (click)="next()">
+        Siguiente
+        <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </button>
+    } @else {
+      <button class="btn btn-teal btn-sm" type="button" (click)="save()" [disabled]="saving()">
+        @if (saving()) {
+          <span class="ts-spinner" aria-hidden="true"></span>
+          Guardando...
+        } @else {
+          <i class="ti ti-device-floppy" aria-hidden="true"></i>
+          Crear plan
+        }
+      </button>
+    }
+  </div>
+</section>

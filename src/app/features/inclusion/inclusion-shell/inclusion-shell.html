@@ -1,0 +1,22 @@
+<div class="is">
+  <div class="is__head">
+    <div class="ph-t">Inclusión y ajustes razonables</div>
+    <div class="ph-s">
+      Módulo 3
+      @if (company(); as current) {
+        · {{ current.nombre }}
+      }
+    </div>
+  </div>
+
+  <nav class="is__tabs" aria-label="Secciones del módulo">
+    <a class="is__tab" routerLink="personas" routerLinkActive="is__tab--active">Planes por persona</a>
+    <a class="is__tab" routerLink="puestos" routerLinkActive="is__tab--active">Planes por puesto</a>
+    <a class="is__tab" routerLink="nuevo" routerLinkActive="is__tab--active">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Nuevo plan
+    </a>
+  </nav>
+
+  <router-outlet />
+</div>
