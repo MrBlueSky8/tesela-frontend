@@ -237,7 +237,8 @@ export class PlanWizard {
     request.subscribe({
       next: (plan) => {
         this.saving.set(false);
-        this.toast.success(`Plan «${plan.nombre}» creado con ${plan.barreras.length} barreras.`);
+        const n = plan.barreras.length;
+        this.toast.success(`Plan «${plan.nombre}» creado con ${n} ${n === 1 ? 'barrera' : 'barreras'}.`);
         this.router.navigate(['../planes', plan.publicId], { relativeTo: this.route });
       },
       error: (error: unknown) => {
