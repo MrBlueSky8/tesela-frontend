@@ -11,7 +11,7 @@ import { ModalShell } from '../../../shared/components/modal-shell/modal-shell';
   selector: 'app-evaluator-dialog',
   imports: [ModalShell],
   templateUrl: './evaluator-dialog.html',
-  styleUrl: '../move-space-dialog/move-space-dialog.scss',
+  styleUrls: ['../move-space-dialog/move-space-dialog.scss'],
 })
 export class EvaluatorDialog {
   readonly evaluators = input.required<EvaluatorOption[]>();

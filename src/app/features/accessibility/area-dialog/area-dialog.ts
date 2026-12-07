@@ -8,6 +8,7 @@ import { AREA_NAME_MAX, nameError } from '../accessibility-rules';
   selector: 'app-area-dialog',
   imports: [ModalShell],
   templateUrl: './area-dialog.html',
+  styleUrl: './area-dialog.scss',
 })
 export class AreaDialog implements OnInit {
   /** Nombre actual al renombrar; vacio para un area nueva. */
