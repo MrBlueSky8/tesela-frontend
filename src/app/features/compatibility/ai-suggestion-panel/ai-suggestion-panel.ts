@@ -24,6 +24,10 @@ export class AiSuggestionPanel {
   readonly applicableLevels = input(0);
   /** Cambia cuando llega una propuesta nueva: el foco va al resumen. */
   readonly focusToken = input(0);
+  /** Aviso del límite mensual de IA de la empresa; nulo mientras quede holgura. */
+  readonly quotaNotice = input<string | null>(null);
+  /** Límite mensual agotado: no se puede volver a pedir una propuesta. */
+  readonly quotaExhausted = input(false);
 
   readonly suggest = output<void>();
   readonly applyLevels = output<void>();

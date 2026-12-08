@@ -1,0 +1,47 @@
+<app-modal-shell title="Evaluador responsable" icon="user-check" size="narrow" (closed)="closed.emit()">
+  <div class="modal-body">
+    @if (evaluators().length === 0) {
+      <p class="alert alert-amber" role="status">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        <span>La sede no tiene evaluadores activos del módulo. Asigna uno desde Sedes antes de evaluar.</span>
+      </p>
+    } @else {
+      <p class="cell-meta msd__hint">No tienes asignada esta sede: elige quién queda a cargo de la evaluación.</p>
+      <div class="msd__options" role="radiogroup" aria-label="Evaluador responsable">
+        @for (option of evaluators(); track option.publicId) {
+          <button
+            type="button"
+            role="radio"
+            class="msd__option"
+            [class.msd__option--on]="selected() === option.publicId"
+            [attr.aria-checked]="selected() === option.publicId"
+            (click)="selected.set(option.publicId)"
+          >
+            <i class="ti ti-user" aria-hidden="true"></i>
+            <span>
+              {{ option.nombre }}
+              <span class="cell-sub">{{ option.email }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    }
+    @if (error(); as message) {
+      <p class="alert alert-error" role="alert">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </p>
+    }
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-outline btn-sm" type="button" (click)="closed.emit()">Cancelar</button>
+    @if (selected(); as id) {
+      <button class="btn btn-teal btn-sm" type="button" [disabled]="busy()" (click)="chosen.emit(id)">
+        @if (busy()) {
+          <span class="ts-spinner" aria-hidden="true"></span>
+        }
+        Iniciar evaluación
+      </button>
+    }
+  </div>
+</app-modal-shell>

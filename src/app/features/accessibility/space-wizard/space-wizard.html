@@ -1,0 +1,133 @@
+<div class="ph-row">
+  <div>
+    <div class="ph-t">Nuevo espacio</div>
+    <div class="ph-s">Un lugar de la sede que se evaluará con el checklist normativo, con los elementos que tiene.</div>
+  </div>
+</div>
+
+<ol class="sw__steps" aria-label="Pasos del asistente">
+  @for (label of steps; track label; let i = $index) {
+    <li
+      class="sw__step"
+      [class.sw__step--done]="i < step()"
+      [class.sw__step--current]="i === step()"
+      [attr.aria-current]="i === step() ? 'step' : null"
+    >
+      <span class="sw__num">{{ i + 1 }}</span>
+      <span>{{ label }}</span>
+    </li>
+  }
+</ol>
+
+@if (loading()) {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando...
+  </div>
+} @else if (loadError(); as message) {
+  <p class="alert alert-error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+  </p>
+} @else {
+  <section class="det-card sw__card" [attr.aria-label]="steps[step()]">
+    @switch (step()) {
+      @case (0) {
+        <h2 class="sw__title">¿Qué tipo de espacio es?</h2>
+        <div class="sw__types" role="radiogroup" aria-label="Tipo de espacio">
+          @for (type of spaceTypes(); track type.publicId) {
+            <button
+              type="button"
+              role="radio"
+              class="sw__type"
+              [class.sw__type--on]="tipo() === type.publicId"
+              [attr.aria-checked]="tipo() === type.publicId"
+              (click)="chooseType(type)"
+            >
+              <i class="ti" [class]="'ti-' + typeIcon(type.nombre, type.category)" aria-hidden="true"></i>
+              <span>
+                <strong>{{ type.nombre }}</strong>
+                @if (type.category) {
+                  <span class="sw__cat">{{ type.category }}</span>
+                }
+              </span>
+            </button>
+          }
+        </div>
+
+        <div class="sw__fields">
+          <div class="fg">
+            <label class="fl" for="sw-nombre">Nombre del espacio</label>
+            <input
+              class="fi"
+              id="sw-nombre"
+              type="text"
+              placeholder="Ej.: Ingreso exterior - Edificio A"
+              [attr.maxlength]="nameMax"
+              [value]="nombre()"
+              (input)="onName($event)"
+            />
+            <span class="fi-hint">Único dentro de la sede.</span>
+          </div>
+          <div class="fg">
+            <label class="fl" for="sw-area">Área <span class="opt">opcional</span></label>
+            <select class="fsel" id="sw-area" (change)="onArea($event)">
+              <option value="" [selected]="!area()">Sin área asignada</option>
+              @for (a of areas(); track a.publicId) {
+                <option [value]="a.publicId" [selected]="area() === a.publicId">{{ a.nombre }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      }
+      @case (1) {
+        <h2 class="sw__title">¿Qué elementos tiene «{{ nombre().trim() }}»?</h2>
+        <p class="fi-hint sw__hint">
+          Marca cada elemento que se evaluará. Si hay varios del mismo tipo (dos puertas, por ejemplo), agrega otro y
+          dale un nombre que lo distinga.
+        </p>
+        <app-element-picker [types]="elementTypes()" [criteriaCount]="criteriaCount()" [(drafts)]="drafts" />
+        <p class="cell-meta sw__total" role="status">
+          {{ drafts().length }} {{ drafts().length === 1 ? 'elemento' : 'elementos' }} ·
+          {{ totalCriteria() }} {{ totalCriteria() === 1 ? 'ítem normativo' : 'ítems normativos' }} por evaluar
+        </p>
+        @if (saveError(); as message) {
+          <p class="alert alert-error" role="alert">
+            <i class="ti ti-alert-circle" aria-hidden="true"></i>
+            <span>{{ message }}</span>
+          </p>
+        }
+      }
+    }
+
+    @if (attempted() && currentError(); as message) {
+      <p class="fi-err sw__error" role="alert">{{ message }}</p>
+    }
+
+    <div class="sw__foot">
+      @if (step() === 0) {
+        <a class="btn btn-outline btn-sm" routerLink="/modulos/accesibilidad" [queryParams]="{ sede: sitePublicId }">
+          Cancelar
+        </a>
+        <button class="btn btn-teal btn-sm" type="button" (click)="next()">
+          Siguiente
+          <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </button>
+      } @else {
+        <button class="btn btn-outline btn-sm" type="button" (click)="back()" [disabled]="saving()">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i>
+          Atrás
+        </button>
+        <button class="btn btn-teal btn-sm" type="button" (click)="save()" [disabled]="saving()">
+          @if (saving()) {
+            <span class="ts-spinner" aria-hidden="true"></span>
+            Guardando...
+          } @else {
+            <i class="ti ti-device-floppy" aria-hidden="true"></i>
+            Crear espacio
+          }
+        </button>
+      }
+    </div>
+  </section>
+}

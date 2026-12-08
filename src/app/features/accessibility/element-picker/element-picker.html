@@ -1,0 +1,55 @@
+<div class="ep">
+  @for (type of types(); track type.publicId) {
+    @let instances = instancesOf(type);
+    <div class="ep__card" [class.ep__card--on]="instances.length > 0">
+      <button
+        type="button"
+        class="ep__top"
+        [attr.aria-pressed]="instances.length > 0"
+        [attr.aria-label]="(instances.length > 0 ? 'Quitar ' : 'Agregar ') + type.nombre"
+        (click)="toggle(type)"
+      >
+        <span class="ep__check" aria-hidden="true"><i class="ti ti-check"></i></span>
+        <i class="ti ep__icon" [class]="'ti-' + icon(type.nombre)" aria-hidden="true"></i>
+        <span class="ep__info">
+          <span class="ep__name">{{ type.nombre }}</span>
+          <span class="ep__meta">
+            {{ countOf(type) }} {{ countOf(type) === 1 ? 'ítem normativo' : 'ítems normativos' }}
+            @if (type.category) {
+              · {{ type.category }}
+            }
+          </span>
+        </span>
+      </button>
+
+      @if (instances.length > 0) {
+        <ul class="ep__instances">
+          @for (draft of instances; track draft.key; let i = $index) {
+            <li class="ep__instance">
+              <input
+                class="fi ep__input"
+                type="text"
+                [attr.maxlength]="nameMax"
+                [attr.aria-label]="'Nombre de ' + type.nombre + ' ' + (i + 1)"
+                [value]="draft.nombre"
+                (input)="rename(draft, $event)"
+              />
+              <button
+                type="button"
+                class="ep__remove"
+                [attr.aria-label]="'Quitar ' + draft.nombre"
+                (click)="remove(draft)"
+              >
+                <i class="ti ti-x" aria-hidden="true"></i>
+              </button>
+            </li>
+          }
+        </ul>
+        <button type="button" class="btn btn-outline btn-sm ep__more" (click)="add(type)">
+          <i class="ti ti-plus" aria-hidden="true"></i>
+          Agregar otro
+        </button>
+      }
+    </div>
+  }
+</div>

@@ -9,6 +9,7 @@ const VALIDATION_MESSAGES: Record<string, string> = {
   min: 'El valor es menor al permitido.',
   max: 'El valor supera el máximo permitido.',
   integer: 'Ingresa un número entero.',
+  money: 'Usa como máximo 2 decimales.',
 };
 
 /**

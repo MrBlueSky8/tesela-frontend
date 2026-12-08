@@ -1,0 +1,38 @@
+<app-modal-shell [title]="current() ? 'Renombrar área' : 'Nueva área'" icon="folder" size="narrow" (closed)="closed.emit()">
+  <form (submit)="$event.preventDefault(); submit()">
+    <div class="modal-body">
+      <div class="fg">
+        <label class="fl" for="area-nombre">Nombre del área</label>
+        <input
+          class="fi"
+          id="area-nombre"
+          type="text"
+          placeholder="Ej.: Zona de accesos, Planta 2"
+          [attr.maxlength]="nameMax"
+          [class.invalid]="attempted() && validation()"
+          [value]="draft()"
+          (input)="onInput($event)"
+        />
+        <span class="fi-hint">Agrupa espacios de la sede. Un espacio puede quedar sin área.</span>
+        @if (attempted() && validation(); as message) {
+          <span class="fi-err" role="alert">{{ message }}</span>
+        }
+      </div>
+      @if (error(); as message) {
+        <p class="alert alert-error" role="alert">
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span>{{ message }}</span>
+        </p>
+      }
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" type="button" (click)="closed.emit()">Cancelar</button>
+      <button class="btn btn-teal btn-sm" type="submit" [disabled]="busy()">
+        @if (busy()) {
+          <span class="ts-spinner" aria-hidden="true"></span>
+        }
+        Guardar
+      </button>
+    </div>
+  </form>
+</app-modal-shell>

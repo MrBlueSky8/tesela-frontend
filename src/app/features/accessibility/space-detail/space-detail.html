@@ -1,0 +1,246 @@
+<a class="sd__back" [routerLink]="moduleRoute" [queryParams]="{ sede: sitePublicId }">
+  <i class="ti ti-arrow-left" aria-hidden="true"></i>
+  Volver a los espacios
+</a>
+
+@if (loadError(); as message) {
+  <div class="alert alert-error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+    <button class="btn btn-outline btn-sm" type="button" (click)="load()">Reintentar</button>
+  </div>
+} @else if (detail(); as current) {
+  @let space = current.espacio;
+  <div class="ph-row">
+    <div class="sd__title-block">
+      @if (editingName()) {
+        <form class="sd__rename" (submit)="$event.preventDefault(); saveName()">
+          <input
+            class="fi"
+            aria-label="Nombre del espacio"
+            type="text"
+            [attr.maxlength]="nameMax"
+            [value]="nameDraft()"
+            (input)="onNameInput($event)"
+          />
+          <button class="btn btn-teal btn-sm" type="submit" [disabled]="busy()">Guardar</button>
+          <button class="btn btn-outline btn-sm" type="button" (click)="editingName.set(false)">Cancelar</button>
+        </form>
+      } @else {
+        <div class="ph-t sd__name">
+          <i class="ti" [class]="'ti-' + typeIcon(space.tipo.nombre, space.tipo.categoria)" aria-hidden="true"></i>
+          {{ space.nombre }}
+          @if (badge(); as b) {
+            <span class="bdg" [class]="b.tone">{{ b.label }}</span>
+          }
+          @if (active()) {
+            <button class="sd__icon-btn" type="button" aria-label="Cambiar el nombre del espacio" (click)="startRename()">
+              <i class="ti ti-pencil" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      }
+      <div class="ph-s">{{ space.tipo.nombre }} · {{ current.sede.nombre }}</div>
+    </div>
+  </div>
+
+  <div class="sd__actions">
+    @if (active()) {
+      <a class="btn btn-teal btn-sm" [routerLink]="elementsLink">
+        <i class="ti ti-adjustments" aria-hidden="true"></i>
+        Editar elementos
+      </a>
+      <button class="btn btn-outline btn-sm" type="button" [disabled]="busy()" (click)="openMove()">
+        <i class="ti ti-folder-share" aria-hidden="true"></i>
+        Mover de área
+      </button>
+      <button class="btn btn-ghost-red btn-sm" type="button" [disabled]="busy()" (click)="confirmingStatus.set(true)">
+        <i class="ti ti-archive" aria-hidden="true"></i>
+        Desactivar
+      </button>
+    } @else {
+      <button class="btn btn-outline btn-sm" type="button" [disabled]="busy()" (click)="toggleStatus()">
+        <i class="ti ti-archive-off" aria-hidden="true"></i>
+        Reactivar
+      </button>
+    }
+  </div>
+
+  @if (actionError(); as message) {
+    <p class="alert alert-error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+      <span>{{ message }}</span>
+    </p>
+  }
+
+  @if (!active()) {
+    <p class="alert alert-amber" role="status">
+      <i class="ti ti-archive" aria-hidden="true"></i>
+      <span>
+        El espacio está inactivo: no aparece al crear planes ni se puede editar. Sus evaluaciones anteriores se
+        conservan.
+      </span>
+    </p>
+  }
+
+  <section class="det-card" aria-label="Datos del espacio">
+    <div class="det-grid sd__grid">
+      <div>
+        <div class="det-lbl">Área</div>
+        <div class="det-val" [class.empty]="!space.area">{{ space.area?.nombre ?? 'Sin área asignada' }}</div>
+      </div>
+      <div>
+        <div class="det-lbl">Evaluación</div>
+        <div class="det-val">
+          @switch (space.evaluacion) {
+            @case ('EVALUADA') {
+              Vigente desde {{ space.fechaEvaluacion | date: 'dd/MM/yyyy' }} ·
+              {{ space.barrerasAlta + space.barrerasMedia }}
+              {{ space.barrerasAlta + space.barrerasMedia === 1 ? 'barrera' : 'barreras' }} ·
+              {{ formatCompliance(space.cumplimiento) }} de cumplimiento
+            }
+            @case ('EN_BORRADOR') {
+              En evaluación
+            }
+            @case ('SIN_ELEMENTOS') {
+              Agrega elementos para poder evaluarlo
+            }
+            @default {
+              Sin evaluar
+            }
+          }
+        </div>
+      </div>
+      <div>
+        <div class="det-lbl">Ítems normativos</div>
+        <div class="det-val">{{ space.criterios }} en {{ space.elementos }} {{ space.elementos === 1 ? 'elemento' : 'elementos' }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="det-card sd__evaluation" aria-labelledby="sd-evaluacion">
+    <h2 class="sd__section" id="sd-evaluacion">Evaluación</h2>
+    @if (draft(); as d) {
+      <p class="cell-meta">
+        En curso por {{ d.evaluador.nombre }} · {{ d.contadores.total - d.contadores.pendientes }}/{{ d.contadores.total }}
+        verificados
+      </p>
+      @if (active()) {
+        <a class="btn btn-teal btn-sm" [routerLink]="evaluationLink(d.publicId)">
+          <i class="ti ti-player-play" aria-hidden="true"></i>
+          Continuar evaluación
+        </a>
+      }
+    } @else if (active() && current.elementos.length > 0) {
+      <p class="cell-meta">
+        @if (vigente()) {
+          La reevaluación parte de las respuestas de la vigente: solo cambia lo que corresponda.
+        } @else {
+          Recorre el checklist normativo de cada elemento del espacio.
+        }
+      </p>
+      <button class="btn btn-teal btn-sm" type="button" [disabled]="busy()" (click)="startEvaluation()">
+        <i class="ti ti-clipboard-check" aria-hidden="true"></i>
+        {{ vigente() ? 'Reevaluar' : 'Iniciar evaluación' }}
+      </button>
+    }
+    @if (vigente(); as v) {
+      <a class="btn btn-outline btn-sm sd__view" [routerLink]="findingsLink(v.publicId)">
+        <i class="ti ti-flag" aria-hidden="true"></i>
+        Ver hallazgos
+      </a>
+      <a class="btn btn-outline btn-sm sd__view" [routerLink]="evaluationLink(v.publicId)">
+        <i class="ti ti-eye" aria-hidden="true"></i>
+        Ver evaluación vigente
+      </a>
+    }
+
+    @if (history().length > 0) {
+      <h3 class="sd__subsection">Historial</h3>
+      <ul class="sd__history">
+        @for (e of history(); track e.publicId) {
+          <li class="sd__history-row">
+            <span class="bdg" [class.bdg-green]="e.estado === 'VIGENTE'" [class.bdg-gray]="e.estado !== 'VIGENTE'">
+              {{ e.estado === 'VIGENTE' ? 'Vigente' : 'Reemplazada' }}
+            </span>
+            <span class="sd__history-main">
+              <span class="cell-name">{{ e.fechaFinalizacion | date: 'dd/MM/yyyy HH:mm' }}</span>
+              <span class="cell-sub">
+                {{ e.evaluador.nombre }} · {{ e.modo === 'DETALLADO' ? 'Detallado' : 'Simplificado' }} ·
+                {{ e.contadores.noCumple }} {{ e.contadores.noCumple === 1 ? 'barrera' : 'barreras' }}
+              </span>
+            </span>
+            <a class="btn btn-outline btn-sm" [routerLink]="findingsLink(e.publicId)">Hallazgos</a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="det-card" aria-labelledby="sd-elementos">
+    <h2 class="sd__section" id="sd-elementos">Elementos</h2>
+    @if (current.elementos.length === 0) {
+      <div class="empty-state">
+        <i class="ti ti-box" aria-hidden="true"></i>
+        <p>El espacio aún no tiene elementos.</p>
+        @if (active()) {
+          <a class="btn btn-teal btn-sm" [routerLink]="elementsLink">Agregar elementos</a>
+        }
+      </div>
+    } @else {
+      <ul class="sd__elements">
+        @for (element of current.elementos; track element.publicId) {
+          <li class="sd__element">
+            <i class="ti" [class]="'ti-' + elementIcon(element.tipo.nombre)" aria-hidden="true"></i>
+            <span class="sd__element-main">
+              <span class="cell-name">{{ element.nombre }}</span>
+              <span class="cell-sub">{{ element.tipo.nombre }}</span>
+            </span>
+            <span class="cell-meta">{{ element.criterios }} {{ element.criterios === 1 ? 'ítem' : 'ítems' }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (moving()) {
+    @if (areas(); as list) {
+      <app-move-space-dialog
+        [spaceName]="space.nombre"
+        [areas]="list"
+        [currentAreaId]="space.area?.publicId ?? null"
+        [busy]="busy()"
+        [error]="actionError()"
+        (moved)="move($event)"
+        (closed)="moving.set(false)"
+      />
+    }
+  }
+
+  @if (choosingEvaluator()) {
+    <app-evaluator-dialog
+      [evaluators]="evaluators() ?? []"
+      [busy]="busy()"
+      [error]="actionError()"
+      (chosen)="start($event)"
+      (closed)="choosingEvaluator.set(false)"
+    />
+  }
+
+  @if (confirmingStatus()) {
+    <app-confirm-dialog
+      [title]="'Desactivar «' + space.nombre + '»'"
+      message="Dejará de aparecer al crear planes y no se podrá editar. Sus evaluaciones y los planes que ya lo incluyen se conservan. Puedes reactivarlo después."
+      tone="warning"
+      confirmLabel="Desactivar"
+      [busy]="busy()"
+      (confirmed)="toggleStatus()"
+      (cancelled)="confirmingStatus.set(false)"
+    />
+  }
+} @else {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando espacio...
+  </div>
+}

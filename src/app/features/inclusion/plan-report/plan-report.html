@@ -1,0 +1,261 @@
+<div class="rep">
+  <div class="rep__toolbar no-print">
+    <button class="btn btn-ghost btn-sm" type="button" (click)="volver()">
+      <i class="ti ti-arrow-left" aria-hidden="true"></i> Volver
+    </button>
+    @if (plan()) {
+      <label class="chk-lbl rep__option">
+        <input class="chk-inp" type="checkbox" [checked]="includeDiscarded()" (change)="onIncludeDiscarded($event)" />
+        Incluir barreras descartadas
+      </label>
+      <button class="btn btn-primary btn-sm" type="button" (click)="imprimir()">
+        <i class="ti ti-printer" aria-hidden="true"></i> Imprimir o guardar como PDF
+      </button>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <div class="ts-loading" role="status">
+      <span class="ts-spinner" aria-hidden="true"></span>
+      Preparando el informe...
+    </div>
+  } @else if (loadError(); as error) {
+    <p class="alert alert-error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </p>
+  } @else if (plan(); as p) {
+    <article class="rep__doc" aria-labelledby="rep-title">
+      <!-- ================= Encabezado ================= -->
+      <header class="rep__header">
+        <h1 class="rep__title" id="rep-title">Plan de ajustes razonables</h1>
+        <p class="rep__name">{{ p.nombre }}</p>
+        <dl class="rep__data">
+          <div><dt>Empresa</dt><dd>{{ company()?.nombre }}</dd></div>
+          <div><dt>Sede</dt><dd>{{ p.sede.nombre }}</dd></div>
+          <div><dt>Modo</dt><dd>{{ modeLabels[p.modo] }}</dd></div>
+          @if (p.modo === 'PERSONA') {
+            <div><dt>Persona</dt><dd>{{ p.postulante?.nombre }}</dd></div>
+            <div><dt>Puesto objetivo</dt><dd>{{ p.puesto?.nombre ?? 'Sin puesto objetivo' }}</dd></div>
+          } @else {
+            <div><dt>Puesto</dt><dd>{{ p.puesto?.nombre }}</dd></div>
+          }
+          <div>
+            <dt>{{ p.perfiles.length === 1 ? 'Perfil' : 'Perfiles' }}</dt>
+            <dd>
+              @for (perfil of p.perfiles; track perfil.publicId; let last = $last) {
+                {{ perfil.nombre }}{{ last ? '' : ', ' }}
+              }
+            </dd>
+          </div>
+          <div><dt>Estado</dt><dd>{{ statusLabels[p.estado] }}</dd></div>
+          <div><dt>A cargo</dt><dd>{{ p.evaluador.nombre }}</dd></div>
+          <div><dt>Creado el</dt><dd>{{ p.fechaCreacion | date: 'dd/MM/yyyy' }}</dd></div>
+          <div><dt>Emitido el</dt><dd>{{ emitidoEn | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+        </dl>
+      </header>
+
+      <!-- ================= 1. Resumen ================= -->
+      <section class="fc rep__section" aria-labelledby="rep-s1">
+        <div class="fc-hdr" id="rep-s1">1. Resumen</div>
+        <table class="rep__table rep__kpis">
+          <thead>
+            <tr><th>Cumplimiento</th><th>Barreras abiertas</th><th>Vencidas</th><th>Habilitación</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ formatCumplimiento(p.indicadores.cumplimiento) }}</td>
+              <td>{{ p.indicadores.abiertas }}</td>
+              <td>{{ overdue() }}</td>
+              <td><strong>{{ habilitacionLabels[p.indicadores.habilitacion] }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="rep__verdict">{{ verdict() }}</p>
+        <p class="cell-sub rep__line">{{ rules() }}</p>
+      </section>
+
+      <!-- ================= 2. Viabilidad ================= -->
+      @if (viability(); as v) {
+        <section class="fc rep__section" aria-labelledby="rep-s2">
+          <div class="fc-hdr" id="rep-s2">2. Viabilidad</div>
+
+          @if (v.persona; as persona) {
+            @if (!persona.puesto) {
+              <p class="rep__line">El plan no tiene puesto objetivo: la viabilidad considera solo los espacios.</p>
+            } @else if (!persona.cruce) {
+              <p class="rep__line">No hay un cruce vigente de la persona con «{{ persona.puesto }}».</p>
+            } @else {
+              <p class="rep__line">
+                Compatibilidad con «{{ persona.puesto }}»: <strong>{{ persona.cruce.resultado }}/100</strong>,
+                {{ persona.cruce.categoriaEtiqueta }}.
+                @if (persona.cruce.desactualizado) {
+                  <em>El cruce se calculó con una evaluación anterior.</em>
+                }
+              </p>
+              @if (persona.brechas.length > 0) {
+                <h2 class="rep__subtitle">Cambios en el puesto</h2>
+                <table class="rep__table">
+                  <thead><tr><th>Área</th><th>Criticidad</th><th>Exigencia</th><th>Capacidad</th><th>Ajustes de referencia</th></tr></thead>
+                  <tbody>
+                    @for (gap of persona.brechas; track gap.areaOrden) {
+                      <tr>
+                        <td>{{ gap.areaOrden }} · {{ gap.area }}</td>
+                        <td>{{ criticalityLabels[gap.criticidad] }}</td>
+                        <td>E{{ gap.exigencia }}</td>
+                        <td>C{{ gap.capacidad }}</td>
+                        <td>
+                          @for (ajuste of gap.ajustesSugeridos; track $index) {
+                            <div>• {{ ajuste }}</div>
+                          } @empty {
+                            —
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else {
+                <p class="cell-sub rep__line">La persona cubre lo que exige el puesto en todas las áreas.</p>
+              }
+              @if (persona.alertas.length > 0) {
+                <h2 class="rep__subtitle">Alertas del cruce</h2>
+                <ul class="rep__alerts">
+                  @for (alert of persona.alertas; track alert.codigo) {
+                    <li>
+                      @if (alert.seguridad) {
+                        <strong>Seguridad:</strong>
+                      }
+                      {{ alert.mensaje }}
+                      <span class="cell-sub">{{ alert.accionRecomendada }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          }
+
+          @if (v.puesto; as puesto) {
+            @if (puesto.perfiles.length === 0) {
+              <p class="rep__line">El puesto no tiene perfiles compatibles con un cruce vigente.</p>
+            } @else {
+              <table class="rep__table">
+                <thead><tr><th>Perfil</th><th>Compatibilidad</th><th>Habilitación</th><th>Barreras que lo impiden</th></tr></thead>
+                <tbody>
+                  @for (profile of puesto.perfiles; track profile.perfilPublicId) {
+                    <tr>
+                      <td>{{ profile.perfil }}{{ profile.delPlan ? ' (perfil del plan)' : '' }}</td>
+                      <td>{{ profile.categoriaEtiqueta }} · {{ profile.resultado }}/100</td>
+                      <td>{{ habilitacionLabels[profile.habilitacion] }}</td>
+                      <td>
+                        {{ profile.bloqueantesPendientes }} pendientes · {{ profile.bloqueantesEnProceso }} en curso
+                        @if (profile.fueraDelPlan > 0 && !profile.delPlan) {
+                          ({{ profile.fueraDelPlan }} fuera de este plan)
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          }
+        </section>
+      }
+
+      <!-- ================= 3. Barreras por espacio ================= -->
+      <section class="fc rep__section rep__section--long" aria-labelledby="rep-s3">
+        <div class="fc-hdr" id="rep-s3">3. Barreras por espacio</div>
+        @if (!includeDiscarded() && discarded(); as summary) {
+          <p class="cell-sub rep__line">{{ summary }} No se detallan en este informe.</p>
+        }
+        @if (groups().length === 0) {
+          <p class="rep__line">El plan aún no tiene espacios.</p>
+        }
+        @for (group of groups(); track group.space.publicId) {
+          <h2 class="rep__subtitle">
+            {{ group.space.nombre }}
+            @if (group.space.tipo) {
+              <span class="cell-sub">· {{ group.space.tipo }}</span>
+            }
+          </h2>
+          @if (group.barreras.length === 0) {
+            <p class="cell-sub rep__line">
+              {{ group.space.evaluado ? 'Sin barreras para los perfiles del plan.' : 'Pendiente de evaluar en el Módulo 2: sus barreras entrarán al plan cuando se publique su evaluación.' }}
+            </p>
+          } @else {
+            <table class="rep__table rep__barriers">
+              <thead>
+                <tr>
+                  <th>Barrera</th>
+                  <th>Urgencia / prioridad</th>
+                  <th>Estado</th>
+                  <th>Responsable y plazo</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (b of group.barreras; track b.publicId) {
+                  <tr>
+                    <td>
+                      <strong>{{ b.elemento }}</strong> · {{ b.barrera }}
+                      <div class="cell-sub">
+                        Criterio {{ b.criterioOrden }} · {{ b.referenciaNormativa }}
+                        @if (b.correctibilidad) {
+                          · {{ correctibilityLabels[b.correctibilidad] ?? b.correctibilidad }}
+                        }
+                      </div>
+                      <div class="cell-sub">Solución: {{ b.solucionRecomendada }}</div>
+                      @if (b.observaciones) {
+                        <div class="cell-sub">Observaciones: {{ b.observaciones }}</div>
+                      }
+                    </td>
+                    <td>
+                      {{ b.urgencia === 'ALTA' ? 'Alta' : 'Media' }} /
+                      {{ b.prioridad ? priorityLabels[b.prioridad] : '—' }}
+                    </td>
+                    <td>{{ statusText(b) }}</td>
+                    <td>
+                      {{ b.responsable?.nombre ?? 'Sin responsable' }}
+                      @if (b.fechaLimite) {
+                        <div class="cell-sub">
+                          Hasta {{ b.fechaLimite | date: 'dd/MM/yyyy' }}
+                          @if (isOverdue(b)) {
+                            <strong class="rep__overdue">· VENCIDA</strong>
+                          }
+                        </div>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+      </section>
+
+      <!-- ================= Firmas ================= -->
+      <section class="rep__signatures" aria-label="Firmas">
+        <div class="rep__signature">
+          <div class="rep__sign-line"></div>
+          <div class="rep__sign-label">Elaborado por</div>
+          <div class="rep__sign-name">{{ p.evaluador.nombre }}</div>
+        </div>
+        <div class="rep__signature">
+          <div class="rep__sign-line"></div>
+          <div class="rep__sign-label">Revisado por</div>
+          <div class="rep__sign-name">&nbsp;</div>
+        </div>
+        <div class="rep__signature">
+          <div class="rep__sign-line"></div>
+          <div class="rep__sign-label">Fecha</div>
+          <div class="rep__sign-name">&nbsp;</div>
+        </div>
+      </section>
+
+      <footer class="rep__footer">
+        Informe generado con ADAPTIA el {{ emitidoEn | date: 'dd/MM/yyyy HH:mm' }}. Las reglas de habilitación y
+        los plazos siguen los parámetros vigentes de FUNDADES y están sujetos a su validación; el informe no constituye
+        un veredicto de contratación.
+      </footer>
+    </article>
+  }
+</div>

@@ -1,0 +1,34 @@
+.cfd__alert {
+  margin-bottom: 14px;
+}
+
+.cfd__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.cfd__grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cfd__measure,
+.cfd__profiles {
+  margin: 0 0 14px;
+  padding: 0;
+  border: none;
+}
+
+.cfd__profile-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
+@media (max-width: 640px) {
+  .cfd__grid,
+  .cfd__grid--4,
+  .cfd__profile-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

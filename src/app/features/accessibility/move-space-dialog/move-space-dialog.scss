@@ -1,0 +1,31 @@
+@use '../touch';
+
+.msd__hint {
+  margin: 0 0 10px;
+}
+
+.msd__options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.msd__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.msd__option--on {
+  border-color: var(--ts-green);
+  font-weight: 600;
+}

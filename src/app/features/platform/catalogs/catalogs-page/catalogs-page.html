@@ -1,0 +1,198 @@
+<div class="ph-row">
+  <div>
+    <div class="ph-t">Catálogos</div>
+    <div class="ph-s">
+      Contenido que usan los módulos de accesibilidad e inclusión. Los cambios rigen desde que se guardan;
+      nada se borra: lo desactivado deja de aparecer en la operación.
+    </div>
+  </div>
+  @if (tab() !== 'parameters') {
+    <button class="btn btn-teal btn-sm" type="button" [disabled]="isLoading()" (click)="openNew()">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Nuevo
+    </button>
+  }
+</div>
+
+<nav class="cp__tabs" aria-label="Catálogos">
+  @for (t of tabs; track t.id) {
+    <button
+      class="cp__tab"
+      type="button"
+      [class.cp__tab--active]="tab() === t.id"
+      [attr.aria-pressed]="tab() === t.id"
+      (click)="selectTab(t.id)"
+    >
+      {{ t.label }}
+    </button>
+  }
+</nav>
+
+@if (notice(); as message) {
+  <p class="alert alert-success cp__alert" role="status">
+    <i class="ti ti-circle-check" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+  </p>
+}
+
+@if (tab() === 'parameters') {
+  <app-inclusion-parameters-form />
+} @else {
+  @if (loadError(); as error) {
+    <div class="alert alert-error cp__alert" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+      <button class="btn btn-outline btn-sm" type="button" (click)="load()">Reintentar</button>
+    </div>
+  }
+
+  <div class="search-row cp__toolbar">
+    <div class="search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input class="search-inp" type="search" placeholder="Buscar" aria-label="Buscar en el catálogo"
+             [value]="search()" (input)="onSearch($event)" />
+    </div>
+    <select class="fsel cp__filter" aria-label="Filtrar por estado" [value]="statusFilter()"
+            (change)="onStatusFilter($event)">
+      <option value="ACTIVE">Activos</option>
+      <option value="INACTIVE">Desactivados</option>
+      <option value="ALL">Todos</option>
+    </select>
+  </div>
+
+  @if (isLoading()) {
+    <div class="ts-loading" role="status">
+      <span class="ts-spinner" aria-hidden="true"></span>
+      Cargando...
+    </div>
+  } @else {
+    @switch (tab()) {
+      @case ('criteria') {
+        @if (filteredCriteria().length === 0) {
+          <div class="empty-state">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <p>Ningún criterio coincide con los filtros.</p>
+            <button class="btn btn-outline btn-sm" type="button" (click)="clearFilters()">Limpiar filtros</button>
+          </div>
+        } @else {
+          <ul class="cp__list">
+            @for (c of filteredCriteria(); track c.publicId) {
+              <li class="cp__item" [class.cp__item--off]="!c.activo">
+                <div class="cp__main">
+                  <span class="cell-name">
+                    {{ c.orden }}. {{ c.tipoElementoNombre }}
+                    <span class="bdg" [class.bdg-red]="c.criticidad === 'ALTA'" [class.bdg-amber]="c.criticidad === 'MEDIA'">
+                      Urgencia {{ c.criticidad === 'ALTA' ? 'alta' : 'media' }}
+                    </span>
+                    <span class="bdg bdg-gray">{{ verificationLabels[c.tipoVerificacion] }}</span>
+                    @if (!c.activo) {
+                      <span class="bdg bdg-gray">Desactivado</span>
+                    }
+                  </span>
+                  <span class="cp__text">{{ c.indicador }}</span>
+                  <span class="cell-sub">
+                    {{ c.norma }} · {{ c.referenciaNormativa }} · {{ c.perfiles.length }}
+                    {{ c.perfiles.length === 1 ? 'perfil afectado' : 'perfiles afectados' }}
+                  </span>
+                </div>
+                <div class="cp__actions">
+                  <button class="btn btn-outline btn-sm" type="button" (click)="editCriterion(c)">Editar</button>
+                  <button class="btn btn-ghost btn-sm" type="button" [disabled]="busyId() === c.publicId"
+                          (click)="toggleCriterion(c)">
+                    {{ c.activo ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      }
+      @case ('adjustment') {
+        @if (filteredReferences().length === 0) {
+          <div class="empty-state">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <p>Ningún ajuste coincide con los filtros.</p>
+            <button class="btn btn-outline btn-sm" type="button" (click)="clearFilters()">Limpiar filtros</button>
+          </div>
+        } @else {
+          <ul class="cp__list">
+            @for (r of filteredReferences(); track r.publicId) {
+              <li class="cp__item" [class.cp__item--off]="!r.activo">
+                <div class="cp__main">
+                  <span class="cell-name">
+                    {{ r.areaOrden }}. {{ r.areaNombre }}
+                    @if (!r.activo) {
+                      <span class="bdg bdg-gray">Desactivado</span>
+                    }
+                  </span>
+                  <span class="cp__text">{{ r.orden }}. {{ r.texto }}</span>
+                </div>
+                <div class="cp__actions">
+                  <button class="btn btn-outline btn-sm" type="button" (click)="editReference(r)">Editar</button>
+                  <button class="btn btn-ghost btn-sm" type="button" [disabled]="busyId() === r.publicId"
+                          (click)="toggleReference(r)">
+                    {{ r.activo ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      }
+      @default {
+        @if (filteredTypes().length === 0) {
+          <div class="empty-state">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <p>Ningún tipo coincide con los filtros.</p>
+            <button class="btn btn-outline btn-sm" type="button" (click)="clearFilters()">Limpiar filtros</button>
+          </div>
+        } @else {
+          <ul class="cp__list">
+            @for (t of filteredTypes(); track t.publicId) {
+              <li class="cp__item" [class.cp__item--off]="!t.activo">
+                <div class="cp__main">
+                  <span class="cell-name">
+                    {{ t.nombre }}
+                    @if (!t.activo) {
+                      <span class="bdg bdg-gray">Desactivado</span>
+                    }
+                  </span>
+                  <span class="cell-sub">{{ t.detalle }}</span>
+                </div>
+                <div class="cp__actions">
+                  <button class="btn btn-outline btn-sm" type="button" (click)="editType(t)">Editar</button>
+                  <button class="btn btn-ghost btn-sm" type="button" [disabled]="busyId() === t.publicId"
+                          (click)="toggleType(t)">
+                    {{ t.activo ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  }
+}
+
+@if (criterionDialog(); as state) {
+  <app-criterion-form-dialog
+    [criterion]="state.criterion"
+    [elementTypes]="elementTypes()"
+    [profiles]="profiles()"
+    [nextOrder]="nextCriterionOrder()"
+    (saved)="onSaved()"
+    (closed)="criterionDialog.set(null)"
+  />
+}
+
+@if (itemDialog(); as state) {
+  <app-catalog-item-dialog
+    [kind]="state.kind"
+    [type]="state.type"
+    [reference]="state.reference"
+    [areas]="areas()"
+    (saved)="onSaved()"
+    (closed)="itemDialog.set(null)"
+  />
+}

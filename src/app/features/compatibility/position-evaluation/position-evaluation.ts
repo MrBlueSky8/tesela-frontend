@@ -25,12 +25,15 @@ import {
   SavePositionEvaluationRequest,
   WorkEnvironment,
 } from '../../../core/models/position-evaluation';
+import { AiQuotaResponse } from '../../../core/models/company';
 import { CompanyContextService } from '../../../core/services/company-context-service';
 import { ToastService } from '../../../core/services/toast-service';
 import { AiAreaSuggestionCard } from '../ai-area-suggestion/ai-area-suggestion';
 import { nivelesParaAreasVacias } from '../ai-suggestion/ai-suggestion-rules';
 import { AiSuggestionPanel } from '../ai-suggestion-panel/ai-suggestion-panel';
 import { CompatibilityApiService } from '../compatibility-api-service';
+import { CompanyApiService } from '../../companies/company-api-service';
+import { aiQuotaNotice } from '../../companies/company-ai-quota/ai-quota-rules';
 
 /** Lo que el evaluador lleva puntuado en un área. */
 interface AreaDraft {
@@ -62,6 +65,7 @@ interface PendingArea {
 export class PositionEvaluation {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(CompatibilityApiService);
+  private readonly companyApi = inject(CompanyApiService);
   private readonly companyContext = inject(CompanyContextService);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
@@ -86,6 +90,10 @@ export class PositionEvaluation {
 
   // --- Asistencia de IA (Hito 4). La IA propone; el borrador solo cambia al guardar.
   readonly aiActiva = signal(false);
+  /** Límite mensual de IA de la empresa; nulo si no se pudo leer (el servidor igual lo aplica). */
+  readonly cuotaIa = signal<AiQuotaResponse | null>(null);
+  readonly avisoCuotaIa = computed(() => aiQuotaNotice(this.cuotaIa()));
+  readonly cuotaIaAgotada = computed(() => this.cuotaIa()?.agotado ?? false);
   readonly sugerencia = signal<AiLevelSuggestion | null>(null);
   readonly sugiriendo = signal(false);
   readonly sugerenciaOculta = signal(false);
@@ -546,13 +554,15 @@ export class PositionEvaluation {
       sugerencia: this.api
         .currentPositionSuggestion(company.publicId, evaluation.positionPublicId, evaluation.publicId)
         .pipe(catchError(() => of(null))),
-    }).subscribe(({ status, sugerencia }) => {
+      cuota: this.companyApi.aiQuota(company.publicId).pipe(catchError(() => of(null))),
+    }).subscribe(({ status, sugerencia, cuota }) => {
       // La respuesta puede llegar tarde: solo vale si sigue siendo el mismo borrador.
       if (this.evaluation()?.publicId !== evaluation.publicId) {
         return;
       }
       this.aiActiva.set(status.activa);
       this.sugerencia.set(status.activa ? sugerencia : null);
+      this.cuotaIa.set(cuota);
     });
   }
 
@@ -563,7 +573,14 @@ export class PositionEvaluation {
   onSugerir(): void {
     const company = this.company();
     const evaluation = this.evaluation();
-    if (!company || !evaluation?.editable || this.sugiriendo() || this.isSaving() || this.isPublishing()) {
+    if (
+      !company ||
+      !evaluation?.editable ||
+      this.sugiriendo() ||
+      this.isSaving() ||
+      this.isPublishing() ||
+      this.cuotaIaAgotada()
+    ) {
       return;
     }
 
@@ -587,11 +604,23 @@ export class PositionEvaluation {
           this.descartadas.set(new Set());
           this.sugerenciaFoco.update((n) => n + 1);
           this.toast.success('La IA preparó una propuesta. Revísala área por área.');
+          this.refrescarCuotaIa(company.publicId);
         },
         error: (error: unknown) => {
           this.sugiriendo.set(false);
           this.toast.error(this.mensajeErrorIa(error));
+          // Un intento fallido también consume, y un 429 avisa que se agotó.
+          this.refrescarCuotaIa(company.publicId);
         },
+      });
+  }
+
+  private refrescarCuotaIa(companyPublicId: string): void {
+    this.companyApi
+      .aiQuota(companyPublicId)
+      .pipe(catchError(() => of(null)))
+      .subscribe((cuota) => {
+        if (cuota) this.cuotaIa.set(cuota);
       });
   }
 

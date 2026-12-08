@@ -15,4 +15,6 @@ export type CompanyLimitedField = keyof typeof COMPANY_FIELD_LIMITS;
 export const COMPANY_NUMBER_LIMITS = {
   numeroEmpleados: 1_000_000,
   adminLimit: 100,
+  /** USD por mes; el backend admite hasta 2 decimales. */
+  aiMonthlyLimitUsd: 10_000,
 } as const;

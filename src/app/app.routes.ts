@@ -11,6 +11,7 @@ import {
 import { ChangePassword } from './features/auth/change-password/change-password';
 import { Auth } from './features/auth/auth';
 import { PeoplePage } from './features/platform/people-page/people-page';
+import { CatalogsPage } from './features/platform/catalogs/catalogs-page/catalogs-page';
 import { ProfilePage } from './features/account/profile-page/profile-page';
 import { PasswordReset } from './features/auth/password-reset/password-reset';
 import { CompaniesPage } from './features/companies/companies-page/companies-page';
@@ -36,7 +37,6 @@ import { CompatibilityReport } from './features/compatibility/compatibility-repo
 import { ModulePositionsPage } from './features/compatibility/positions-page/module-positions-page';
 import { PositionCrosses } from './features/compatibility/position-crosses/position-crosses';
 import { PositionEvaluation } from './features/compatibility/position-evaluation/position-evaluation';
-import { PlaceholderPage } from './features/placeholder/placeholder-page';
 import { MainLayout } from './layout/main-layout/main-layout';
 
 export const routes: Routes = [
@@ -151,6 +151,15 @@ export const routes: Routes = [
             ],
           },
         ],
+      },
+      {
+        path: 'plataforma/catalogos',
+        component: CatalogsPage,
+        canActivate: [authGuard],
+        data: {
+          breadcrumb: 'Catálogos',
+          roles: ['ADMIN_PLATAFORMA'],
+        },
       },
       {
         path: 'plataforma/personas',
@@ -328,24 +337,95 @@ export const routes: Routes = [
             ],
           },
           {
+            // Modulo 2 (Hito 5). Carga diferida; las rutas hijas tienen varios tramos.
             path: 'accesibilidad',
-            component: PlaceholderPage,
-            data: {
-              breadcrumb: 'Accesibilidad',
-              title: 'Accesibilidad',
-              description: 'Módulo 2: diagnóstico de accesibilidad de las instalaciones.',
-              privileges: ['PLANES_ACCESIBILIDAD'],
-            },
+            data: { breadcrumb: 'Accesibilidad', privileges: ['PLANES_ACCESIBILIDAD'] },
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./features/accessibility/accessibility-home/accessibility-home').then(
+                    (m) => m.AccessibilityHome,
+                  ),
+                data: { breadcrumb: '' },
+              },
+              {
+                path: 'resumen',
+                loadComponent: () =>
+                  import('./features/accessibility/accessibility-summary/accessibility-summary').then(
+                    (m) => m.AccessibilitySummaryPage,
+                  ),
+                data: { breadcrumb: 'Resumen' },
+              },
+              {
+                path: 'sedes/:sitePublicId/espacios/nuevo',
+                loadComponent: () =>
+                  import('./features/accessibility/space-wizard/space-wizard').then((m) => m.SpaceWizard),
+                data: { breadcrumb: 'Nuevo espacio' },
+              },
+              {
+                path: 'sedes/:sitePublicId/espacios/:spacePublicId/evaluacion/:evaluationPublicId/hallazgos',
+                loadComponent: () =>
+                  import('./features/accessibility/space-findings/space-findings').then((m) => m.SpaceFindingsPage),
+                data: { breadcrumb: 'Hallazgos' },
+              },
+              {
+                path: 'sedes/:sitePublicId/espacios/:spacePublicId/evaluacion/:evaluationPublicId',
+                loadComponent: () =>
+                  import('./features/accessibility/space-checklist/space-checklist').then((m) => m.SpaceChecklistPage),
+                data: { breadcrumb: 'Evaluación' },
+              },
+              {
+                path: 'sedes/:sitePublicId/espacios/:spacePublicId/elementos',
+                loadComponent: () =>
+                  import('./features/accessibility/space-elements/space-elements').then((m) => m.SpaceElementsPage),
+                data: { breadcrumb: 'Elementos' },
+              },
+              {
+                path: 'sedes/:sitePublicId/espacios/:spacePublicId',
+                loadComponent: () =>
+                  import('./features/accessibility/space-detail/space-detail').then((m) => m.SpaceDetailPage),
+                data: { breadcrumb: 'Espacio' },
+              },
+            ],
           },
           {
+            // Modulo 3 (Hito 6). Carga diferida para no engordar el bundle inicial.
             path: 'inclusion',
-            component: PlaceholderPage,
-            data: {
-              breadcrumb: 'Inclusión',
-              title: 'Inclusión',
-              description: 'Módulo 3: cultura inclusiva de la organización.',
-              privileges: ['AJUSTES_RAZONABLES'],
-            },
+            loadComponent: () =>
+              import('./features/inclusion/inclusion-shell/inclusion-shell').then((m) => m.InclusionShell),
+            data: { breadcrumb: 'Inclusión', privileges: ['AJUSTES_RAZONABLES'] },
+            children: [
+              { path: '', redirectTo: 'personas', pathMatch: 'full' },
+              {
+                path: 'personas',
+                loadComponent: () => import('./features/inclusion/plans-page/plans-page').then((m) => m.PlansPage),
+                data: { breadcrumb: 'Planes por persona', modo: 'PERSONA' },
+              },
+              {
+                path: 'puestos',
+                loadComponent: () => import('./features/inclusion/plans-page/plans-page').then((m) => m.PlansPage),
+                data: { breadcrumb: 'Planes por puesto', modo: 'PUESTO' },
+              },
+              {
+                path: 'nuevo',
+                loadComponent: () => import('./features/inclusion/plan-wizard/plan-wizard').then((m) => m.PlanWizard),
+                data: { breadcrumb: 'Nuevo plan' },
+              },
+              {
+                // Informe imprimible (S5): la ruta mas especifica va primero.
+                path: 'planes/:planPublicId/informe',
+                loadComponent: () =>
+                  import('./features/inclusion/plan-report/plan-report').then((m) => m.PlanReport),
+                data: { breadcrumb: 'Informe' },
+              },
+              {
+                path: 'planes/:planPublicId',
+                loadComponent: () =>
+                  import('./features/inclusion/plan-detail/plan-detail').then((m) => m.PlanDetailPage),
+                data: { breadcrumb: 'Plan' },
+              },
+            ],
           },
         ],
       },

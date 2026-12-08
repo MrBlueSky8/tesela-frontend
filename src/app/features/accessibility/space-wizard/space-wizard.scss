@@ -1,0 +1,123 @@
+@use '../touch';
+
+.sw__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--ts-text-3);
+}
+
+.sw__step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sw__num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ts-border);
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.sw__step--done .sw__num {
+  border-color: var(--ts-green);
+  color: var(--ts-green-dark);
+}
+
+.sw__step--current {
+  color: var(--ts-text);
+  font-weight: 600;
+}
+
+.sw__step--current .sw__num {
+  border-color: var(--ts-green);
+  background: var(--ts-green);
+  color: #fff;
+}
+
+.sw__card {
+  max-width: 980px;
+}
+
+.sw__title {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.sw__hint {
+  display: block;
+  margin: -4px 0 12px;
+}
+
+.sw__types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.sw__type {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sw__type > .ti {
+  flex: none;
+  font-size: 20px;
+  color: var(--ts-text-2);
+}
+
+.sw__type > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.sw__type--on {
+  border-color: var(--ts-green);
+  background: var(--ts-surface-alt);
+}
+
+.sw__cat {
+  font-size: 12px;
+  color: var(--ts-text-3);
+}
+
+.sw__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 16px;
+  margin-top: 16px;
+}
+
+.sw__total {
+  margin: 12px 0 0;
+}
+
+.sw__error {
+  display: block;
+  margin-top: 12px;
+}
+
+.sw__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}

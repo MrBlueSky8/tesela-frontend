@@ -14,3 +14,17 @@ export function integerValidator(control: AbstractControl): ValidationErrors | n
 
   return Number.isInteger(Number(value)) ? null : { integer: true };
 }
+
+/**
+ * Montos en USD: como maximo 2 decimales, igual que el @Digits del backend.
+ * Vacio es valido.
+ */
+export function moneyValidator(control: AbstractControl): ValidationErrors | null {
+  const value = control.value;
+
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  return /^-?\d+(\.\d{1,2})?$/.test(String(value)) ? null : { money: true };
+}

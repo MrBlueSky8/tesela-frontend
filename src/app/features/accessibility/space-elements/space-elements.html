@@ -1,0 +1,56 @@
+@if (loadError(); as message) {
+  <p class="alert alert-error" role="alert">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+  </p>
+} @else if (detail(); as current) {
+  <div class="ph-row">
+    <div>
+      <div class="ph-t">Elementos de «{{ current.espacio.nombre }}»</div>
+      <div class="ph-s">{{ current.espacio.tipo.nombre }} · {{ current.sede.nombre }}</div>
+    </div>
+  </div>
+
+  <section class="det-card">
+    <p class="fi-hint">
+      Marca cada elemento que se evaluará. Los que quites quedan retirados: sus evaluaciones anteriores se conservan.
+    </p>
+    <app-element-picker [types]="elementTypes()" [criteriaCount]="criteriaCount()" [(drafts)]="drafts" />
+
+    @if (removed().length > 0) {
+      <p class="alert alert-amber" role="status">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        <span>
+          Al guardar se retiran: {{ removedNames() }}.
+        </span>
+      </p>
+    }
+    @if (attempted() && error(); as message) {
+      <p class="fi-err" role="alert">{{ message }}</p>
+    }
+    @if (saveError(); as message) {
+      <p class="alert alert-error" role="alert">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <div class="se__foot">
+      <a class="btn btn-outline btn-sm" [routerLink]="detailLink">Cancelar</a>
+      <button class="btn btn-teal btn-sm" type="button" [disabled]="saving()" (click)="save()">
+        @if (saving()) {
+          <span class="ts-spinner" aria-hidden="true"></span>
+          Guardando...
+        } @else {
+          <i class="ti ti-device-floppy" aria-hidden="true"></i>
+          Guardar elementos
+        }
+      </button>
+    </div>
+  </section>
+} @else {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando elementos...
+  </div>
+}

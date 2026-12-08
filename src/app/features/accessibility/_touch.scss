@@ -1,0 +1,9 @@
+// Uso en campo desde celular o tablet (S6, Hito 5): en el Modulo 2, por debajo
+// del punto de corte movil del layout, los botones pequenos crecen a 40 px de
+// alto para el dedo. Se incluye en cada componente del modulo con @use; no
+// toca los estilos globales ni otros modulos.
+@media (max-width: 1023.98px) {
+  .btn-sm {
+    min-height: 40px;
+  }
+}

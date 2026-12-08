@@ -1,0 +1,77 @@
+@if (isLoading()) {
+  <div class="ts-loading" role="status">
+    <span class="ts-spinner" aria-hidden="true"></span>
+    Cargando parámetros...
+  </div>
+} @else {
+  <form class="ipf" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    @if (notice(); as message) {
+      <p class="alert alert-success" role="status">
+        <i class="ti ti-circle-check" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </p>
+    }
+    @if (error(); as message) {
+      <p class="alert alert-error" role="alert">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <fieldset class="ipf__group">
+      <legend class="fl">Qué impide habilitar una contratación en un plan de inclusión</legend>
+      <p class="cell-sub">
+        Una persona o un perfil queda habilitado cuando no quedan barreras pendientes de este tipo en los
+        espacios del plan. La urgencia de cada barrera es la criticidad de su criterio de accesibilidad.
+      </p>
+      <label class="chk-lbl">
+        <input class="chk-inp" type="checkbox" formControlName="urgenciaAltaBloquea" />
+        <span>Barreras de urgencia alta pendientes</span>
+      </label>
+      <label class="chk-lbl">
+        <input class="chk-inp" type="checkbox" formControlName="urgenciaMediaBloquea" />
+        <span>Barreras de urgencia media pendientes</span>
+      </label>
+      <label class="chk-lbl">
+        <input class="chk-inp" type="checkbox" formControlName="sinSolucionBloquea" />
+        <span>Barreras sin solución viable</span>
+      </label>
+    </fieldset>
+
+    <fieldset class="ipf__group">
+      <legend class="fl">Días sugeridos para la fecha límite de un ajuste</legend>
+      <div class="ipf__days">
+        <div class="fg">
+          <label class="fl" for="ipf-alta">Urgencia alta</label>
+          <input class="fi" id="ipf-alta" type="number" min="1" max="730" formControlName="diasLimiteAlta"
+                 [class.invalid]="fieldError('diasLimiteAlta')" />
+          @if (fieldError('diasLimiteAlta'); as message) {
+            <span class="fi-err">{{ message }}</span>
+          }
+        </div>
+        <div class="fg">
+          <label class="fl" for="ipf-media">Urgencia media</label>
+          <input class="fi" id="ipf-media" type="number" min="1" max="730" formControlName="diasLimiteMedia"
+                 [class.invalid]="fieldError('diasLimiteMedia')" />
+          @if (fieldError('diasLimiteMedia'); as message) {
+            <span class="fi-err">{{ message }}</span>
+          }
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="ipf__actions">
+      @if (current(); as c) {
+        <span class="cell-sub">Última modificación: {{ c.fechaActualizacion | date: 'dd/MM/yyyy HH:mm' }}</span>
+      }
+      <button class="btn btn-teal btn-sm" type="submit" [disabled]="isSaving() || form.pristine">
+        @if (isSaving()) {
+          <span class="ts-spinner" aria-hidden="true"></span>
+        } @else {
+          <i class="ti ti-check" aria-hidden="true"></i>
+        }
+        Guardar parámetros
+      </button>
+    </div>
+  </form>
+}

@@ -1,0 +1,107 @@
+<form class="be" (submit)="$event.preventDefault(); submit()" novalidate>
+  @if (locked()) {
+    <p class="alert alert-amber be__note" role="status">
+      <i class="ti ti-lock" aria-hidden="true"></i>
+      <span>El sistema descartó esta barrera; solo puedes ajustar sus datos de seguimiento.</span>
+    </p>
+  }
+
+  <div class="be__grid">
+    <div class="fg">
+      <label class="fl" [for]="idPrefix + '-estado'">Estado</label>
+      <select class="fsel" [id]="idPrefix + '-estado'" [value]="draft().estado" [disabled]="locked()" (change)="onStatus($event)">
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="fg">
+      <label class="fl" [for]="idPrefix + '-prioridad'">Prioridad</label>
+      <select class="fsel" [id]="idPrefix + '-prioridad'" [value]="draft().prioridad" (change)="onPriority($event)">
+        @for (priority of priorities; track priority) {
+          <option [value]="priority">{{ priorityLabels[priority] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="fg">
+      <label class="fl" [for]="idPrefix + '-responsable'">Responsable</label>
+      <select
+        class="fsel"
+        [id]="idPrefix + '-responsable'"
+        [value]="draft().responsable ?? ''"
+        [disabled]="responsibles() === null"
+        (change)="onResponsible($event)"
+      >
+        <option value="" [selected]="!draft().responsable">Sin responsable</option>
+        <!-- [selected] por opcion: la lista llega despues que el valor y el select no lo reaplicaria. -->
+        @for (person of responsibles() ?? []; track person.publicId) {
+          <option [value]="person.publicId" [selected]="person.publicId === draft().responsable">{{ person.nombre }}</option>
+        }
+      </select>
+      @if (responsibles() === null) {
+        <span class="fi-hint">Cargando responsables...</span>
+      }
+    </div>
+
+    <div class="fg">
+      <label class="fl" [for]="idPrefix + '-fecha'">Fecha límite</label>
+      <input
+        class="fi"
+        type="date"
+        [id]="idPrefix + '-fecha'"
+        [value]="draft().fechaLimite ?? ''"
+        (change)="onDeadline($event)"
+      />
+      @if (draft().fechaLimite !== suggestion()) {
+        <button class="be__link" type="button" (click)="useSuggestion()">
+          Usar la sugerida: {{ suggestionDays() }} días ({{ barrier().urgencia === 'ALTA' ? 'urgencia alta' : 'urgencia media' }})
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="fg">
+    <label class="fl" [for]="idPrefix + '-obs'">
+      Observaciones
+      @if (draft().estado === 'DESCARTADO' && barrier().estado !== 'DESCARTADO') {
+        <span class="be__req">obligatorias al descartar</span>
+      }
+    </label>
+    <textarea
+      class="fi fta"
+      rows="3"
+      [id]="idPrefix + '-obs'"
+      [attr.maxlength]="observationsMax"
+      [value]="draft().observaciones"
+      (input)="onObservations($event)"
+    ></textarea>
+  </div>
+
+  @if (draft().estado === 'IMPLEMENTADO') {
+    <label class="chk-lbl be__partial">
+      <input class="chk-inp" type="checkbox" [checked]="draft().solucionParcial" (change)="onPartial($event)" />
+      Se implementó una solución parcial
+      @if (barrier().correctibilidad === 'PARCIALMENTE') {
+        <span class="cell-sub">(el criterio es parcialmente corregible)</span>
+      }
+    </label>
+  }
+
+  @if (attempted() && error(); as message) {
+    <p class="fi-err be__error" role="alert">{{ message }}</p>
+  }
+
+  <div class="be__foot">
+    <button class="btn btn-outline btn-sm" type="button" (click)="cancelled.emit()" [disabled]="saving()">Cancelar</button>
+    <button class="btn btn-teal btn-sm" type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <span class="ts-spinner" aria-hidden="true"></span>
+        Guardando...
+      } @else {
+        Guardar cambios
+      }
+    </button>
+  </div>
+</form>

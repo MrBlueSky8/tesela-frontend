@@ -1,0 +1,161 @@
+@use '../touch';
+
+.as__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ts-text-2);
+  text-decoration: none;
+}
+
+.as__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.as__field {
+  min-width: 240px;
+  margin-bottom: 0;
+}
+
+.as__note {
+  margin: 0 0 10px;
+}
+
+.as__loading {
+  opacity: 0.6;
+}
+
+.as__bad {
+  color: #c53030;
+}
+
+.as__section {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.as__areas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.as__area {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(100px, 2fr) 72px;
+  align-items: center;
+  gap: 12px;
+}
+
+.as__area-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.as__bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ts-surface-alt);
+  overflow: hidden;
+}
+
+.as__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ts-green);
+}
+
+.as__pct {
+  font-weight: 600;
+  text-align: right;
+}
+
+.as__rankings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0 14px;
+}
+
+.as__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.as__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--ts-border);
+  border-radius: 8px;
+}
+
+.as__item-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.as__item-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.as__item-pct {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.as__link {
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.as__pending {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 600px) {
+  .as__area {
+    grid-template-columns: 1fr 64px;
+  }
+
+  .as__bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .as__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .as__item-tags {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

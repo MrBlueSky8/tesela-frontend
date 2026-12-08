@@ -1,0 +1,182 @@
+.pd__alert {
+  margin-bottom: 14px;
+}
+
+.pd__retry {
+  margin-left: auto;
+}
+
+.pd__head {
+  align-items: flex-start;
+}
+
+.pd__title-block {
+  min-width: 0;
+  flex: 1;
+}
+
+.pd__rename {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 560px;
+}
+
+.pd__icon-btn {
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ts-text-3);
+  cursor: pointer;
+}
+
+.pd__icon-btn:hover {
+  color: var(--ts-green-dark);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.pd__icon-btn:focus-visible {
+  outline: 2px solid var(--ts-green);
+}
+
+.pd__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 14px;
+}
+
+.pd__card {
+  margin-bottom: 18px;
+}
+
+.pd__hab {
+  font-size: 13px;
+}
+
+.pd__danger {
+  color: var(--ts-red, #c0392b);
+}
+
+.pd__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pd__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pd__filter {
+  display: flex;
+  gap: 4px;
+}
+
+.pd__space {
+  margin-bottom: 18px;
+}
+
+.pd__space-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pd__space-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.pd__none {
+  margin: 0;
+}
+
+.pd__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd__item:last-child .list-row {
+  border-bottom: none;
+}
+
+.pd__grid {
+  grid-template-columns: minmax(0, 3fr) 70px 70px 130px minmax(0, 1fr) 32px;
+}
+
+.pd__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pd__obs {
+  font-style: italic;
+}
+
+.pd__row--off {
+  opacity: 0.6;
+}
+
+.pd__editor-alert {
+  margin: 8px 14px 0;
+}
+
+.pd__hint {
+  margin-top: 4px;
+}
+
+.pd__tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--ts-border);
+}
+
+.pd__tab {
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ts-text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pd__tab--active {
+  border-bottom-color: var(--ts-green);
+  color: var(--ts-green-dark);
+}
+
+.pd__tab:focus-visible {
+  outline: 2px solid var(--ts-green);
+  outline-offset: -2px;
+}
+
+.pd__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pd__m2-link {
+  font-size: 12px;
+  font-weight: 400;
+}

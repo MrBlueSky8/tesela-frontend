@@ -1,0 +1,122 @@
+@let r = row();
+@let c = criterion();
+<div
+  class="cr"
+  [id]="'fila-' + r.publicId"
+  [class.cr--si]="r.resultado === 'CUMPLE'"
+  [class.cr--no]="r.resultado === 'NO_CUMPLE'"
+  [class.cr--na]="r.resultado === 'NO_APLICA'"
+>
+  <div class="cr__badges">
+    <span class="bdg" [class.bdg-red]="c.criticidad === 'ALTA'" [class.bdg-amber]="c.criticidad !== 'ALTA'">
+      {{ c.criticidad === 'ALTA' ? 'Alta' : 'Media' }}
+    </span>
+    <span class="bdg bdg-gray">{{ verificationLabels[c.tipoVerificacion] }}</span>
+  </div>
+
+  <div class="cr__body">
+    <p class="cr__indicator">{{ c.indicador }}</p>
+    <p class="cr__ref">{{ c.norma }} · {{ c.referencia }} · {{ c.instruccion }}</p>
+    <div class="cr__extras">
+      @if (c.diagramaUrl) {
+        <a class="cr__diagram" [href]="c.diagramaUrl" target="_blank" rel="noopener">
+          <i class="ti ti-ruler-2" aria-hidden="true"></i>
+          Diagrama normativo
+        </a>
+      }
+      @if (editable() || r.evidencias.length > 0) {
+        <button
+          class="cr__photos"
+          type="button"
+          [class.cr__photos--has]="r.evidencias.length > 0"
+          (click)="photos.emit()"
+        >
+          <i class="ti ti-camera" aria-hidden="true"></i>
+          Fotos ({{ r.evidencias.length }}/3)
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="cr__answer">
+    <div class="cr__results" role="group" [attr.aria-label]="'Resultado: ' + c.indicador">
+      @for (option of results; track option.value) {
+        <button
+          type="button"
+          class="cr__result"
+          [class]="'cr__result cr__result--' + option.value"
+          [class.cr__result--on]="r.resultado === option.value"
+          [attr.aria-pressed]="r.resultado === option.value"
+          [disabled]="!editable() || saving() || isLocked(option.value)"
+          (click)="choose(option.value)"
+        >
+          <i class="ti" [class]="'ti-' + option.icon" aria-hidden="true"></i>
+          {{ option.label }}
+        </button>
+      }
+    </div>
+
+    @if (editable() && decidedByMeasure()) {
+      <span class="cr__hint">Lo decide la medida: corrígela para cambiar el resultado.</span>
+    }
+
+    @if (withMeasure()) {
+      <div class="cr__measure">
+        <label class="cr__measure-label" [for]="'medida-' + r.publicId">{{ c.dimension ?? 'Medida' }}</label>
+        <input
+          class="fi cr__measure-input"
+          type="text"
+          inputmode="decimal"
+          placeholder="0.000"
+          [id]="'medida-' + r.publicId"
+          [value]="measureText()"
+          [disabled]="!editable() || saving()"
+          [class.invalid]="measureError()"
+          (input)="onMeasureInput($event)"
+          (change)="commitMeasure()"
+          (keydown.enter)="commitMeasure()"
+        />
+        <span class="cr__unit">{{ c.unidad }}</span>
+        <span
+          class="cr__range"
+          [class.cr__range--ok]="measureOk() === 'CUMPLE'"
+          [class.cr__range--bad]="measureOk() === 'NO_CUMPLE'"
+        >
+          ({{ range() }})
+        </span>
+      </div>
+      @if (measureError(); as message) {
+        <span class="fi-err" role="alert">{{ message }}</span>
+      } @else if (warning(); as message) {
+        <span class="cr__warning" role="status">
+          <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+          {{ message }}
+        </span>
+      }
+    }
+
+    @if (r.resultado === 'NO_CUMPLE') {
+      <div class="cr__corr" role="group" aria-label="Corregibilidad de la barrera">
+        <span class="cr__corr-label">¿Es corregible?</span>
+        @for (option of correctabilities; track option) {
+          <button
+            type="button"
+            class="cr__corr-btn"
+            [class.cr__corr-btn--on]="r.correctibilidad === option"
+            [attr.aria-pressed]="r.correctibilidad === option"
+            [disabled]="!editable() || saving()"
+            (click)="chooseCorrectability(option)"
+          >
+            {{ correctabilityLabels[option] }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (saving()) {
+      <span class="cr__status" role="status"><span class="ts-spinner" aria-hidden="true"></span> Guardando...</span>
+    } @else if (error(); as message) {
+      <span class="fi-err" role="alert">{{ message }}</span>
+    }
+  </div>
+</div>

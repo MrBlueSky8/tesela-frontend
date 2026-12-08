@@ -4,6 +4,13 @@
     Asistencia de IA
   </div>
 
+  @if (quotaNotice(); as notice) {
+    <p class="alert alert-amber ai__alert" role="status">
+      <i class="ti ti-gauge" aria-hidden="true"></i>
+      <span>{{ notice }}</span>
+    </p>
+  }
+
   <!-- Lo que se anuncia a lectores de pantalla: la espera y el resultado. -->
   <div aria-live="polite">
     @if (loading()) {
@@ -83,7 +90,12 @@
               confiabilidad alta o media a las áreas vacías
             }
           </button>
-          <button class="btn btn-outline btn-sm" type="button" (click)="suggest.emit()">
+          <button
+            class="btn btn-outline btn-sm"
+            type="button"
+            [disabled]="quotaExhausted()"
+            (click)="suggest.emit()"
+          >
             <i class="ti ti-refresh" aria-hidden="true"></i>
             Volver a sugerir
           </button>
@@ -98,7 +110,12 @@
         tareas, la jornada, el entorno y el contexto del puesto. Cada propuesta indica su
         confiabilidad: alta, media o baja. Es una sugerencia: tú revisas y decides.
       </p>
-      <button class="btn btn-teal btn-sm" type="button" (click)="suggest.emit()">
+      <button
+        class="btn btn-teal btn-sm"
+        type="button"
+        [disabled]="quotaExhausted()"
+        (click)="suggest.emit()"
+      >
         <i class="ti ti-sparkles" aria-hidden="true"></i>
         Sugerir con IA
       </button>

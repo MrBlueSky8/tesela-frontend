@@ -11,7 +11,7 @@ import { CreateCompanyRequest } from '../../../core/models/company';
 import { CompanyContextService } from '../../../core/services/company-context-service';
 import { CompanyApiService } from '../company-api-service';
 import { COMPANY_FIELD_LIMITS, COMPANY_NUMBER_LIMITS, CompanyLimitedField } from '../company-field-limits';
-import { integerValidator } from '../../../core/helpers/number-validators';
+import { integerValidator, moneyValidator } from '../../../core/helpers/number-validators';
 
 type CompanyField = keyof CreateCompanyRequest;
 
@@ -53,6 +53,11 @@ export class CompanyCreate {
     adminLimit: [
       null as number | null,
       [Validators.min(1), Validators.max(COMPANY_NUMBER_LIMITS.adminLimit), integerValidator],
+    ],
+    // USD por mes. Vacio: hereda el limite por defecto; 0: la empresa no usa IA.
+    aiMonthlyLimitUsd: [
+      null as number | null,
+      [Validators.min(0), Validators.max(COMPANY_NUMBER_LIMITS.aiMonthlyLimitUsd), moneyValidator],
     ],
   });
 
@@ -126,6 +131,8 @@ export class CompanyCreate {
       ...(value.numeroEmpleados != null ? { numeroEmpleados: value.numeroEmpleados } : {}),
       // Vacio significa "usar el limite por defecto del backend".
       ...(value.adminLimit != null ? { adminLimit: value.adminLimit } : {}),
+      // Vacio significa "heredar el limite mensual de IA por defecto".
+      ...(value.aiMonthlyLimitUsd != null ? { aiMonthlyLimitUsd: value.aiMonthlyLimitUsd } : {}),
     };
   }
 }

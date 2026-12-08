@@ -1048,7 +1048,7 @@ a:hover {
 }
 
 /* ================= IMPRESION =================
- * Informe de compatibilidad (Hito 4): se imprime o se guarda como PDF desde
+ * Informe de compatibilidad (Hito 4) y del plan de ajustes (Hito 6): se imprime o se guarda como PDF desde
  * el navegador. Fuera de pantalla queda solo el documento, sin la aplicacion.
  */
 @media print {
@@ -1058,6 +1058,8 @@ a:hover {
   app-toast-container,
   .cs__head,
   .cs__tabs,
+  .is__head,
+  .is__tabs,
   .layout__notice,
   .no-print {
     display: none !important;
